@@ -1,0 +1,8 @@
+<h2><%= @title %></h2>
+<% @fortunes.each do |fortune| %>
+  <%= render :partial => "fortune/show", :locals => { :fortune => fortune,
+                                                      :hide_heartit => true } 
+  %>
+  <%= link_to "permalink", :action => "show", :name => fortune.short_name %>
+<% end %>
+

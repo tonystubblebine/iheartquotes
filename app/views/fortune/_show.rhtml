@@ -1,0 +1,17 @@
+<div id="fortune-<%= fortune.id %>">
+<div class="quote">
+  <div class="heartit">
+    <div class="result"><%= fortune.hearts.length %></div><!-- result -->
+    <div class="save">
+      <% unless defined?(hide_heartit) && hide_heartit == true %>
+      <%= link_to_remote "heart this!", 
+                         :update => "fortune-#{fortune.id}",
+                         :url => {:controller => "hearts", 
+                                  :action => "new",
+                                  :id => fortune } %>
+       <% end %>
+     </div><!-- save -->
+  </div><!-- heartit -->
+  <div><%= simple_format fortune.fortune %></div>
+</div><!-- quote -->
+</div><!-- fortune-id -->

@@ -1,0 +1,9 @@
+<div class="directory">
+  <h2>Categories<h2>
+  <% tags.each do |tag| %>
+    <%= link_to tag.display_name,
+        :controller => "tags",
+        :action => "show", :name => tag.name %>
+    <%= "<span class='separator'>|</span>" unless tags.last == tag %>
+  <% end %>
+</div>
