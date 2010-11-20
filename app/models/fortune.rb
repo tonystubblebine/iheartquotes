@@ -115,12 +115,12 @@ class Fortune < ActiveRecord::Base
       bindings << args[:min_characters]
     end
     if conditions.length > 0 and bindings.length > 0
-      Fortune.find(:first, :order => "rand()", 
+      Fortune.find(:first, :order => "random()", 
                    :select => "fortunes.*",
                    :from => from,
                    :conditions => [ conditions.join(" AND "), *bindings ])
     else
-      Fortune.find(:first, :order => "rand()")
+      Fortune.find(:first, :order => "random()")
     end
   end
 end
