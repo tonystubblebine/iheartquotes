@@ -6,7 +6,7 @@ class CreateFortunes < ActiveRecord::Migration
       t.column :source, :string
       t.column :created_at, :datetime
     end
-    execute "alter table fortunes add constraint unique (short_name)"
+    #execute "alter table fortunes add constraint unique (short_name)"
     add_index :fortunes, :short_name
   end
 

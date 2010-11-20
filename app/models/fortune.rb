@@ -1,6 +1,7 @@
 class Fortune < ActiveRecord::Base
   acts_as_taggable
   has_many :hearts
+  validates_uniqueness_of :short_name
 
   def to_json(*a)
     {
