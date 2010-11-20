@@ -6,7 +6,7 @@ class Tag < ActiveRecord::Base
       "SELECT tags.*, count(tag_id) as count
        FROM   tags, taggings
        WHERE  tag_id = tags.id
-       GROUP BY tag_id
+       GROUP BY tag_id, tags.id, tags.name, tags.created_at, tags.raw_name
        ORDER BY count DESC
        LIMIT ?", limit]).sort{|a,b| a.display_name <=> b.display_name }
   end
