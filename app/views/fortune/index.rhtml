@@ -1,8 +1,2 @@
-  <div class="info_box">
-  Start with a <%= link_to "random quote", 
-                         :controller => "fortune",
-                         :action => "rand" %>
-  </div>
-  <%= render :partial => "fortune/show", :locals => {:fortune => @fortune} %>
   <%= render :partial => "fortune/tag_directory", :locals => {:tags => @tags} %>
 

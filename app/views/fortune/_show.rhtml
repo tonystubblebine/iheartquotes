@@ -1,17 +1,20 @@
-<div id="fortune-<%= fortune.id %>">
-<div class="quote">
-  <div class="heartit">
-    <div class="result"><%= fortune.hearts.length %></div><!-- result -->
-    <div class="save">
-      <% unless defined?(hide_heartit) && hide_heartit == true %>
-      <%= link_to_remote "heart this!", 
-                         :update => "fortune-#{fortune.id}",
-                         :url => {:controller => "hearts", 
-                                  :action => "new",
-                                  :id => fortune } %>
-       <% end %>
-     </div><!-- save -->
-  </div><!-- heartit -->
-  <div><%= simple_format fortune.fortune %></div>
-</div><!-- quote -->
-</div><!-- fortune-id -->
+<div class="container_16">
+    <div id="quote" class="grid_16">
+    <!-- <blockquote> -->
+      <%= format_fortune fortune.fortune %>
+    <!-- </blockquote> -->
+    </div><!-- #quote -->
+    <br class="clear" />
+    <div class="quote-meta grid_9 prefix_1">
+      <%= render "fortune/show_tags", :fortune => fortune %>
+      <p class="randomquote"><%= link_to "random quote", :controller => "fortune", :action => "rand" %></p>
+      <p class="heartquote">
+         <%= link_to "I heart this",
+                     :update => "fortune-#{fortune.id}",
+                     :url => {:controller => "hearts", 
+                              :action => "new",
+                              :id => fortune },
+                     :remote => true %>
+      </p>
+    </div><!-- .quote-meta -->
+</div>

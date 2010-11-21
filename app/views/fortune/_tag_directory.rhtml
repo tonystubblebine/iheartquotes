@@ -1,9 +1,20 @@
-<div class="directory">
-  <h2>Categories<h2>
-  <% tags.each do |tag| %>
+<h2 class="category-title grid_2 prefix_1">Categories</h2>
+<div class="grid_3 category_listing">
+  <% tags[0..75].each do |tag| %>
     <%= link_to tag.display_name,
-        :controller => "tags",
-        :action => "show", :name => tag.name %>
-    <%= "<span class='separator'>|</span>" unless tags.last == tag %>
+          :controller => "tags",
+          :action => "show", :name => tag.name %>
+    <% unless tags.last == tag %><span class='separator'>|</span><% end %>
   <% end %>
 </div>
+
+<div class="grid_3 category_listing">
+  <% tags[75..-1].each do |tag| %>
+    <%= link_to tag.display_name,
+          :controller => "tags",
+          :action => "show", :name => tag.name %>
+    <% unless tags.last == tag %><span class='separator'>|</span><% end %>
+  <% end %>
+</div>
+
+
