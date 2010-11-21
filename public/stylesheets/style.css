@@ -88,11 +88,11 @@ body{
 		font-weight:bold;
 		letter-spacing:-0.06em;
 		color:#999649;
-		background:url(images/sprites.png) -65px -210px no-repeat;
+		background:url(/images/sprites.png) -65px -210px no-repeat;
 	}
 	
 	.quote-count:hover{
-		background:url(images/sprites.png) -65px -180px no-repeat;
+		background:url(/images/sprites.png) -65px -180px no-repeat;
 	}
 	
 	.quote-meta{
@@ -103,19 +103,21 @@ body{
 			float:left;
 			margin-right:20px;
 			padding-left:20px;
-			background:url(images/sprites.png) -70px -5px no-repeat;
+			background:url(/images/sprites.png) -70px -5px no-repeat;
 		}
-		
-		.quote-meta p:hover, .quote-meta p.hover{
-			background-position:-70px -35px;			
+	    .quote-meta p.tags {
+			background-position:-10px -5px;			
+		}
+		.quote-meta p.tags:hover {
+			background-position:-10px -35px;			
 		}
 		
 		.quote-meta p.randomquote{
-			background-position:-73px -64px;
+			background-position:-13px -64px;
 		}
 
 		.quote-meta p.randomquote:hover, .quote-meta p.randomquote.hover{
-			background-position:-73px -94px;
+			background-position:-13px -94px;
 		}
 	
 		.quote-meta p.heartquote{

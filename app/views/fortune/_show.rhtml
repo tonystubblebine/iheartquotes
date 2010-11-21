@@ -5,9 +5,10 @@
     <!-- </blockquote> -->
     </div><!-- #quote -->
     <br class="clear" />
-    <div class="quote-meta grid_9 prefix_1">
-      <%= render "fortune/show_tags", :fortune => fortune %>
+    <div class="quote-meta grid_9">
       <p class="randomquote"><%= link_to "random quote", :controller => "fortune", :action => "rand" %></p>
+      <%= render "fortune/show_tags", :fortune => fortune %>
+<!--
       <p class="heartquote">
          <%= link_to "I heart this",
                      :update => "fortune-#{fortune.id}",
@@ -16,5 +17,6 @@
                               :id => fortune },
                      :remote => true %>
       </p>
+-->
     </div><!-- .quote-meta -->
 </div>
