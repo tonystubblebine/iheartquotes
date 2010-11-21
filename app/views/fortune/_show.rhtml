@@ -10,6 +10,8 @@
     <div class="quote-meta grid_9">
       <p class="randomquote"><%= link_to "random quote", :controller => "fortune", :action => "rand" %></p>
       <%= render "fortune/show_tags", :fortune => fortune %>
+      <fb:like href="http://iheartquotes/fortune/show/<%= fortune.short_name %>" layout="button_count"></fb:like>
+
 <!--
       <p class="heartquote">
          <%= link_to "I heart this",
