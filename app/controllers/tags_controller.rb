@@ -5,16 +5,7 @@ class TagsController < ApplicationController
 
   def show
     @tag = Tag.find_by_name(params[:name])
-    @popular = Fortune.find_popular_by_tag(@tag, 20).sort{|a,b| b.hearts.length <=> a.hearts.length}
-    if @popular.length == 0
-      @fortune = Fortune.find(:first,
-                             :from => "fortunes, taggings, tags",
-                             :conditions => [
-                             "tags.name = ?
-                              AND tag_id = tags.id
-                              AND fortunes.id = taggable_id
-                              AND taggable_type = ?",
-                              @tag.name, Fortune.to_s])
-    end
+
+    @popular = Fortune.paginate(:page => params[:page], :order => "score DESC", :conditions => ["tag_id = ?", @tag.id], :joins => :taggings)
   end
 end

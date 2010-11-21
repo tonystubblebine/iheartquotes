@@ -1,8 +1,7 @@
-<h2><%= @title %></h2>
+<h1>Top Quotes</h1>
+<div class="list">
 <% @fortunes.each do |fortune| %>
-  <%= render :partial => "fortune/show", :locals => { :fortune => fortune,
-                                                      :hide_heartit => true } 
-  %>
-  <%= link_to "permalink", :action => "show", :name => fortune.short_name %>
+  <%= render "fortune/show_in_list", :fortune => fortune %>
 <% end %>
+</div>
 

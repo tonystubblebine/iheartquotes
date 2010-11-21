@@ -1,6 +1,11 @@
-    <div class="quote_in_list" class="grid_16">
+<div id="quote_<%= fortune.id %>" class="quote">
+  <div class="content" class="grid_16">
     <!-- <blockquote> -->
         <%= format_fortune fortune.fortune %>
     <!-- </blockquote> -->
-    </div><!-- #quote -->
-    <br class="clear" />
+  </div><!-- #quote -->
+  <div class="meta">
+    <%= link_to "permalink", show_fortune_url(fortune.short_name) %>
+  </div>
+<br class="clear" />
+</div>

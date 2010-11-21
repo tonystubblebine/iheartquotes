@@ -74,19 +74,6 @@ class Fortune < ActiveRecord::Base
        LIMIT  3")
   end
 
-  def self.find_popular_by_tag(tag, limit=3)
-    self.find_by_sql([
-      "SELECT distinct(fortunes.id), fortunes.*, hearts.created_at as hearts_created_at
-       FROM   fortunes, hearts, taggings
-       WHERE  taggings.tag_id = ?
-              AND taggable_type = ?
-              AND taggable_id = fortunes.id
-              AND fortunes.id = fortune_id
-       ORDER  by hearts.created_at DESC
-       LIMIT  ?",
-       tag.id, Fortune.to_s, limit])
-  end
-
   def self.find_rand(args)
     sources = args[:source] ? args[:source].split(/\s|\+/) : []
     conditions = []

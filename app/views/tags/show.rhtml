@@ -2,22 +2,15 @@
 <div class="tag_info">
   <% if @tag.related_tags.length > 0 %>
     <span class="related"><strong>Related Tags</strong>
-    <% @tag.related_tags.each do |tag| %>
-      <%= link_to tag.display_name,
-                  :action => "show",
-                  :name => tag.name %>
-    <% end %>
+    <%= raw @tag.related_tags.map{|tag| link_to(tag.display_name, :action => "show", :name => tag.name) }.join(", ") %>
     </span>
   <% end %>
 </div><!-- .tag_info -->
 
-<% if @popular.length > 0 %>
-  <%= render :partial => "fortune/list", :locals => {:fortunes => @popular, :source => @tag.name} %>
-<% else %>
-  <% if @fortune %>
-    <%= render :partial => "fortune/show", :locals => {:fortune => @fortune} %>
-    <%= render :partial => "fortune/navigation", :locals => {:fortune => @fortune, :source => @tag.name} %>
-  <% end %>
-<% end %>
+<div class="list">
+<%= will_paginate @popular %>
+<%= render :partial => "fortune/list", :locals => {:fortunes => @popular, :source => @tag.name} %>
+<%= will_paginate @popular %>
+</div>
 
 
