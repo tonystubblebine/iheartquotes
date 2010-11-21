@@ -69,6 +69,21 @@ h1 {
   font-weight: normal;
 }
 
+h2 {
+  font-size: 18px;
+  background-color: #f0fdb0;
+  border-bottom: 1px dotted #aaa;
+  margin-top: 20px;
+  color: #333;
+}
+
+h3 {
+  font-size: 16px;
+  border-bottom: 1px dotted #aaa;
+  margin-top: 10px;
+  margin-bottom: 10px;
+  color: #333;
+}
 #top{ }
     .list {
       margin-top: 20px;
@@ -155,11 +170,12 @@ h1 {
 	line-height:60px;
 }
 
-	#header #site-title{
+	#header #site-title a{
 		font-size:24px;
+        color: #fff;
 	}
 	
-		#header #site-title em{
+		#header #site-title a em{
 			color:#c33;
 			font-size:28px;
 			line-height:24px;
@@ -192,3 +208,11 @@ h1 {
 	.separator{
 		color:#c6c353;
 	}
+
+pre {
+  margin-left: 20px;
+  background-color: #ccc;
+  color: #222;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
