@@ -1,30 +1,20 @@
 <h1><%= @tag.display_name %> quotes</h1>
-<div class="right_content">
-<% if @tag.related_tags.length > 0 %>
-<h2>Related Tags</h2>
-<% @tag.related_tags.each do |tag| %>
-  <%= link_to tag.display_name,
-              :action => "show",
-              :name => tag.name %>
-<% end %>
-<% end %>
-</div>
-
-<div class="left_content">
-  <div class="info_box">
-  Try a <%= link_to "random #{@tag.display_name} quote", 
-                         :controller => "fortune",
-                         :action => "rand",
-                         :tag => @tag.name %>
-  </div>
-</div>
+<div class="tag_info">
+  <% if @tag.related_tags.length > 0 %>
+    <span class="related"><strong>Related Tags</strong>
+    <% @tag.related_tags.each do |tag| %>
+      <%= link_to tag.display_name,
+                  :action => "show",
+                  :name => tag.name %>
+    <% end %>
+    </span>
+  <% end %>
+</div><!-- .tag_info -->
 
 <% if @popular.length > 0 %>
-  <h2>Recent Love</h2>
   <%= render :partial => "fortune/list", :locals => {:fortunes => @popular, :source => @tag.name} %>
 <% else %>
   <% if @fortune %>
-  <h2><%= @tag.display_name %> quote</h2>
     <%= render :partial => "fortune/show", :locals => {:fortune => @fortune} %>
     <%= render :partial => "fortune/navigation", :locals => {:fortune => @fortune, :source => @tag.name} %>
   <% end %>

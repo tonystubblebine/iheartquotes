@@ -31,10 +31,10 @@ class FortuneController < ApplicationController
     else
       @title = "Top Quotes"
       @fortunes = Fortune.find_by_sql(
-        "SELECT fortunes.*, count(fortunes.id)
+        "SELECT fortunes.id, fortunes.fortune, fortunes.short_name, count(fortune_id)
          FROM   fortunes, hearts
          WHERE  fortunes.id = fortune_id
-         GROUP  BY fortune_id
+         GROUP  BY fortune_id, fortunes.id, fortune, fortunes.short_name
          ORDER  BY count(fortunes.id) DESC
          LIMIT  50
         ")

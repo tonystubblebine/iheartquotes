@@ -26,10 +26,9 @@
 			<div class="grid_9">
 				<div id="main_nav" class="navigation">
 					<ul>
-						<li><a href="#">Home</a></li>
-						<li><a href="#">Top Quotes</a></li>
-						<li><a href="#">About Us</a></li>
-						<li class="last"><a href="#">API</a></li>
+						<li><a href="/">Home</a></li>
+						<li><%= link_to "Top Quotes", :controller => "fortune", :action => "list" %></li>
+						<li class="last"><%= link_to "API", :controller => "api", :action => "index" %></li>
 					</ul>
 				</div>				
 			</div>

@@ -1,7 +1,9 @@
 <div class="container_16">
     <div id="quote" class="grid_16">
     <!-- <blockquote> -->
-      <%= format_fortune fortune.fortune %>
+      <span style="<%= scale_font(fortune.fortune) %>">
+        <%= format_fortune fortune.fortune %>
+      </span>
     <!-- </blockquote> -->
     </div><!-- #quote -->
     <br class="clear" />
