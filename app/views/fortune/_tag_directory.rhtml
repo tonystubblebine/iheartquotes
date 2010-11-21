@@ -8,6 +8,7 @@
   <% end %>
 </div>
 
+<% if tags.size > 75 %>
 <div class="grid_3 category_listing">
   <% tags[75..-1].each do |tag| %>
     <%= link_to tag.display_name,
@@ -16,5 +17,5 @@
     <% unless tags.last == tag %><span class='separator'>|</span><% end %>
   <% end %>
 </div>
-
+<% end %>
 

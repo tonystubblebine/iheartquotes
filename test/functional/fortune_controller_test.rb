@@ -1,10 +1,6 @@
-require File.dirname(__FILE__) + '/../test_helper'
-require 'fortune_controller'
+require 'test_helper'
 
-# Re-raise errors caught by the controller.
-class FortuneController; def rescue_action(e) raise e end; end
-
-class FortuneControllerTest < Test::Unit::TestCase
+class FortuneControllerTest < ActionController::TestCase
   def setup
     @controller = FortuneController.new
     @request    = ActionController::TestRequest.new

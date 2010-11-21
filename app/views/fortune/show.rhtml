@@ -1,16 +1,3 @@
-<%= render :partial => "fortune/navigation", :locals => {:fortune => @fortune, :source => @source} %>
-<div class="quote_box">
-<%= render :partial => "fortune/show", :locals => {:fortune => @fortune} %>
-</div>
-<strong>tags:</strong>
-<% @fortune.tags.each do |tag| %>
-  <%= link_to tag.display_name,
-              :controller => "tags",
-              :action => "show",
-              :name => tag.name %>
-<% end %>
-
-<br/><br/>
 <script type="text/javascript"><!--
 google_ad_client = "pub-9517639123703387";
 google_ad_width = 728;

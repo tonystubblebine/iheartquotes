@@ -1,5 +1,10 @@
 # Read about fixtures at http://ar.rubyonrails.org/classes/Fixtures.html
 first:
   id: 1
-another:
-  id: 2
+  short_name: wisdom_is_rarely_found_on_the_bestseller_list
+  fortune: Wisdom is rarely found on the best-seller list.
+  source: fortune
+  created_at: 2006-09-02 16:54:27
+  genre: general
+  line_count: 1
+  character_count: 48

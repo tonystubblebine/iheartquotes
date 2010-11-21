@@ -76,7 +76,7 @@ class Fortune < ActiveRecord::Base
 
   def self.find_popular_by_tag(tag, limit=3)
     self.find_by_sql([
-      "SELECT distinct(fortunes.id), fortunes.*
+      "SELECT distinct(fortunes.id), fortunes.*, hearts.created_at as hearts_created_at
        FROM   fortunes, hearts, taggings
        WHERE  taggings.tag_id = ?
               AND taggable_type = ?

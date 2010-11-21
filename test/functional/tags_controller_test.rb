@@ -1,10 +1,6 @@
-require File.dirname(__FILE__) + '/../test_helper'
-require 'tags_controller'
+require 'test_helper'
 
-# Re-raise errors caught by the controller.
-class TagsController; def rescue_action(e) raise e end; end
-
-class TagsControllerTest < Test::Unit::TestCase
+class TagsControllerTest < ActionController::TestCase
   def setup
     @controller = TagsController.new
     @request    = ActionController::TestRequest.new
@@ -12,7 +8,8 @@ class TagsControllerTest < Test::Unit::TestCase
   end
 
   # Replace this with your real tests.
-  def test_truth
-    assert true
+  def test_show
+    get :show, :name => tags(:first).name
+    assert_response :success
   end
 end

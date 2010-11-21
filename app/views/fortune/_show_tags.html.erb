@@ -1,6 +1,6 @@
-<% unless @fortune.tags.empty? %>
+<% unless fortune.tags.empty? %>
   <p class="tags"> tagged </p>
-    <% @fortune.tags.each do |tag| %>
+    <% fortune.tags.each do |tag| %>
       <%= link_to tag.display_name,
                 :controller => "tags",
                 :action => "show",
