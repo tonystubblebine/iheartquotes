@@ -22,8 +22,7 @@ module ApplicationHelper
     if longest == 0 or longest <= 37
       return "font-size: 100%; line-height: 100%"
     elsif longest < 80 
-      percentage = sprintf("%.2f", ((37.0/80)*100)) + "%" 
-      return "font-size: #{sprintf("%.2f", ((37.0/80)*100))}%; line-height: #{sprintf("%.0f", ((37.0/80)*60))}px;"
+      return "font-size: #{sprintf("%.2f", ((37.0/longest)*100))}%; line-height: #{sprintf("%.0f", ((37.0/longest)*60))}px;"
     elsif longest < text.length
       return "font-size: 16px; line-height: 18px;"
     end
