@@ -11,8 +11,16 @@
 	<meta charset="UTF-8">
     <%= stylesheet_link_tag "style" %>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
-    <meta name="description" content="iheartquotes is a collection of quotes, fortunes, quips, anecdotes, stories and jokes mostly pulled from the Unix fortune program.">
-    <meta name="keywords" content="quote, quotes, fortune, fortunes, anecdote, anecdotes, story, stories, joke, jokes, unix, api">
+    <% if @fortune %>
+      <meta name="description" content="<%= @fortune.fortune.truncate(155).gsub(/"/, "&quot;") %>">
+      <meta name="keywords" content="<%= @fortune.tags.map{|a| a.display_name}.join(", ") %>">
+    <% elsif @tag %>
+      <meta name="description" content="<%= @tag.display_name %> quotes ">
+      <meta name="keywords" content="quote, quotes, fortune, fortunes, anecdote, anecdotes, story, stories, joke, jokes, unix, api">
+    <% else %>
+      <meta name="description" content="iheartquotes is a collection of quotes, fortunes, quips, anecdotes, stories and jokes mostly pulled from the Unix fortune program.">
+      <meta name="keywords" content="quote, quotes, fortune, fortunes, anecdote, anecdotes, story, stories, joke, jokes, unix, api">
+    <% end %>
     <meta name="abstract" content="iheartquotes is a collection of quotes, fortunes, quips, anecdotes, stories and jokes mostly pulled from the Unix fortune program.">
     <meta name="robots" content="index, follow">
     <link rel="Shortcut Icon" href="/images/favicon.png" type="image/png">
