@@ -19,11 +19,13 @@ module ApplicationHelper
 
   def scale_font(text)
     longest = longest_line(text)
-    if longest == 0 or longest <= 37 or longest > 80
+    if longest == 0 or longest <= 37
       return "font-size: 100%; line-height: 100%"
-    else 
+    elsif longest < 80 
       percentage = sprintf("%.2f", ((37.0/80)*100)) + "%" 
       return "font-size: #{sprintf("%.2f", ((37.0/80)*100))}%; line-height: #{sprintf("%.0f", ((37.0/80)*60))}px;"
+    elsif longest < text.length
+      return "font-size: 16px; line-height: 18px;"
     end
   end
 
