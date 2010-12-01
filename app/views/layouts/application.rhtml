@@ -33,9 +33,6 @@
     <meta name="google-site-verification" content="PqUG4XbAxsRP6J62ktbszKOcIOz5_pyN--HOi3r2ZWs" />
 </head>
     <body>
-	<div id="top" class="clearfix">
-        <%= render(:partial => "fortune/show", :locals => {:fortune => @fortune}) if @fortune %>
-    </div>
 	<div id="header" class="clearfix">
 		<div class="container_12">
 			<div id="site-title" class="grid_2"><a href="/">I <em>&hearts;</em> Quotes</a></div>
@@ -51,12 +48,12 @@
 		</div>
 	</div>
 	<div id="tagline" class="clearfix">
-		<div class="container_12">
+		<div class="container_16">
 			A collection of quotes, fortunes, anecdotes, and quips pulled from the Unix fortune program
 		</div>
 	</div>
 	
-	<div id="archive" class="container_12">
+	<div id="archive" class="container_16">
         <%= yield %>
 	</div>
 <script type="text/javascript">

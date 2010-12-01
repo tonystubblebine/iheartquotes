@@ -1,0 +1,16 @@
+    <div id="quote" class="grid_8">
+    <!-- <blockquote> -->
+      <span style="<%= scale_font(fortune.fortune) %>">
+        <%= format_fortune fortune.fortune %>
+      </span>
+    <!-- </blockquote> -->
+    </div><!-- #quote -->
+    <br class="clear" />
+
+    <div class="quote-meta grid_8">
+      <p class="randomquote"><%= link_to "random quote", :controller => "fortune", :action => "rand" %></p>
+      <%= render "fortune/show_tags", :fortune => fortune %>
+      <fb:like href="http://iheartquotes.com/fortune/show/<%= fortune.short_name %>" layout="button_count"></fb:like>
+      <%= link_to "permalink", show_fortune_path(fortune.short_name) %>
+    </div><!-- .quote-meta -->
+    <br class="clear" />

@@ -1,5 +1,5 @@
-<h2 class="category-title grid_2 prefix_1">Categories</h2>
-<div class="grid_3 category_listing">
+<h2 class="category-title">Categories</h2>
+<div class="grid_4 alpha category_listing">
   <% tags[0..75].each do |tag| %>
     <%= link_to tag.display_name,
           :controller => "tags",
@@ -9,7 +9,7 @@
 </div>
 
 <% if tags.size > 75 %>
-<div class="grid_3 category_listing">
+<div class="grid_4 omega category_listing">
   <% tags[75..-1].each do |tag| %>
     <%= link_to tag.display_name,
           :controller => "tags",
