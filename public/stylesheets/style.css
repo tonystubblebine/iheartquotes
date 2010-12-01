@@ -161,9 +161,12 @@ h3 {
 			background-position:-70px -153px;			
 			float:right;
 		}
-	
+#comments {
+  border: 1px dotted #ccc;
+  padding: 20px;
+  margin-bottom: 20px;
+}	
 #header{
-	margin-top:20px;
 	background:#333326;
 	color:#fff;
 	height:60px;
@@ -198,7 +201,7 @@ h3 {
 	.category-title{
 		margin-top:20px;
 		font-family:"helvetica neue condensed bold","HelveticaNeue-CondensedBold","helvetica-neue",helvetica,arial,sans-serif;
-		text-align:right;
+		text-align:left;
 		font-weight:200;
 		font-size:20px;
 		text-transform:uppercase;
