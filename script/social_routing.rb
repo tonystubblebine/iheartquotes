@@ -74,7 +74,7 @@ end
     puts "QUOTE: " + hash[:quote]
     puts "AUTHOR: " + hash[:author]
     puts "VIA: " + hash[:via]
-    #post_to_tumblr(hash[:quote], hash[:author], hash[:via])
+    post_to_tumblr(hash[:quote], hash[:author], hash[:via])
     post_to_facebook(hash[:quote], hash[:author])
   end
 end
