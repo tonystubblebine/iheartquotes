@@ -211,7 +211,11 @@ h3 {
 	.separator{
 		color:#c6c353;
 	}
-
+.subscribe {
+  margin-top: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px dotted #AAA;
+} 
 pre {
   margin-left: 20px;
   background-color: #ccc;
