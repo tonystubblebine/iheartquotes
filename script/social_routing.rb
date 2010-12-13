@@ -36,6 +36,7 @@ state: published
 tags: quote, quotes, iheartquotes
 format: html
 group: the-real-i-heart-quotes.tumblr.com
+send-to-twitter: no
 ---
 #{quote}
 EOD
