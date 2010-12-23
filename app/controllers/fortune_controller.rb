@@ -17,6 +17,21 @@ class FortuneController < ApplicationController
     return redirect_to :action => "index"
   end
 
+  # POST /big_cms/pages
+  # POST /big_cms/pages.xml
+  def create
+    @fortune = Fortune.new(params[:fortune])
+    respond_to do |format|
+      if @fortune.save
+        format.html { redirect_to("/", :notice => 'Fortune was successfully created.') }
+        format.xml  { render :xml => @fortune, :status => :created, :location => @fortune }
+      else
+        format.html { redirect_to("/", :notice => 'Errors.') }
+        format.xml  { render :xml => @fortune.errors, :status => :unprocessable_entity }
+      end
+    end
+  end
+
   def sources
     @genres = Fortune.get_genres
     return render "fortune/genre"

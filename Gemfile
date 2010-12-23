@@ -10,6 +10,11 @@ gem 'pg'
 gem 'sqlite3-ruby', :require => 'sqlite3'
 gem 'json'
 gem 'will_paginate', "~> 3.0.pre2"
+gem 'weary'
+gem 'tumblr-rb'
+gem 'ruby-debug'
+gem 'twitter'
+#gem 'tumblr', :git => "git://github.com/mwunsch/tumblr.git"
 # Use unicorn as the web server
 # gem 'unicorn'
 

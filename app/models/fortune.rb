@@ -2,7 +2,9 @@ class Fortune < ActiveRecord::Base
   acts_as_taggable
   has_many :hearts
   validates_uniqueness_of :short_name
-
+  validates_uniqueness_of :twitter_link
+  validates_uniqueness_of :tumblr_link
+  validates_uniqueness_of :facebook_link
   def to_json(*a)
     {
       'json_class' => self.class.name,
