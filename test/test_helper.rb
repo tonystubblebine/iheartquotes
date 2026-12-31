@@ -10,6 +10,10 @@ module ActiveSupport
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
-    # Add more helper methods to be used by all tests here...
+    # A quote that may duplicate an existing one, as the legacy import produced.
+    # (Without a text_key, the uniqueness check has nothing to compare.)
+    def create_copy!(**attributes)
+      Quote.create!(**attributes).tap { |quote| quote.update_columns(text_key: nil) }
+    end
   end
 end

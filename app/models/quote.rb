@@ -9,6 +9,7 @@ class Quote < ApplicationRecord
 
   validates :body, presence: true
   validates :slug, presence: true, uniqueness: true
+  validates :text_key, uniqueness: { message: "matches a quote that already exists" }, allow_nil: true
 
   # How many neighbors to fetch before collapsing duplicates. pgvector's HNSW
   # index returns at most hnsw.ef_search (40 by default) rows anyway.
@@ -25,6 +26,16 @@ class Quote < ApplicationRecord
   }
 
   class << self
+    # The text reduced to lowercase letters and digits, so copies of a quote
+    # that differ only in punctuation, spacing or case compare equal.
+    def normalize(text)
+      text.to_s.downcase.gsub(/[^[:alnum:]]/, "")
+    end
+
+    def text_key(text)
+      Digest::MD5.hexdigest(normalize(text))
+    end
+
     # Lookup by slug, falling back to the numeric id that old permalinks used.
     def find_by_slug_or_id!(value)
       find_by(slug: value) || (value.to_s.match?(/\A\d+\z/) ? find(value) : raise(ActiveRecord::RecordNotFound))
@@ -95,10 +106,8 @@ class Quote < ApplicationRecord
     body.squish
   end
 
-  # The corpus holds many copies of the same quote (overlapping fortune files),
-  # differing in punctuation, whitespace or case. They compare equal here.
   def dedupe_key
-    body.downcase.gsub(/[^[:alnum:]]/, "")
+    Quote.normalize(body)
   end
 
   # Quotes closest in meaning to this one: never a copy of this quote, and one
@@ -129,6 +138,7 @@ class Quote < ApplicationRecord
 
   def set_counts
     self.body = body.gsub(/\r\n?/, "\n") if body
+    self.text_key = Quote.text_key(body)
     self.character_count = body.to_s.length
     self.line_count = body.to_s.count("\n")
   end

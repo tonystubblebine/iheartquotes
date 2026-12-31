@@ -10,8 +10,8 @@ class QuoteTest < ActiveSupport::TestCase
   end
 
   test "slugs are made unique" do
-    a = Quote.create!(body: "Same words")
-    b = Quote.create!(body: "Same words")
+    a = Quote.create!(body: "Same words\nfirst version")
+    b = Quote.create!(body: "Same words\nsecond version")
     assert_equal "same_words", a.slug
     assert_equal "same_words_2", b.slug
   end

@@ -3,4 +3,5 @@
 unless Quote.exists?
   result = LegacyDumpImporter.new(Rails.root.join("db/legacy/mysql_dump_2006.sql")).import!
   puts "Imported #{result.quotes} quotes, #{result.tags} tags, #{result.hearts} hearts."
+  QuoteDeduplicator.new(apply: true).call
 end

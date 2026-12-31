@@ -12,16 +12,20 @@ namespace :quotes do
   task :import_fortune_file, [ :path ] => :environment do |_t, args|
     path = args[:path] or abort "usage: rails quotes:import_fortune_file[path/to/file]"
     source = File.basename(path).tr("-", "_")
-    created = 0
+    created = skipped = 0
 
     File.read(path, encoding: "UTF-8").split(/^%\s*$/).each do |text|
       next if text.strip.empty?
 
       quote = Quote.new(body: text.strip + "\n", source: source)
       quote.tag_list = source
-      created += 1 if quote.save
+      if quote.save
+        created += 1
+      else
+        skipped += 1
+      end
     end
-    puts "Imported #{created} quotes from #{path}."
+    puts "Imported #{created} quotes from #{path}; skipped #{skipped} that were invalid or already existed."
   end
 end
 
@@ -32,5 +36,12 @@ namespace :quotes do
     puts "Embedding #{total} quotes with #{VoyageClient::MODEL} (#{VoyageClient::DIMENSIONS} dimensions)..."
     Quote.embed_missing! { |done| puts "  #{done}/#{total}" if (done % 1000).zero? || done == total }
     puts "Done."
+  end
+end
+
+namespace :quotes do
+  desc "Merge copies of the same quote (dry run unless APPLY=1)"
+  task dedupe: :environment do
+    QuoteDeduplicator.new(apply: ENV["APPLY"] == "1").call
   end
 end
