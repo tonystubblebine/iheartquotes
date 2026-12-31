@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -41,7 +41,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_000002) do
     t.string "embedding_model"
     t.string "text_key"
     t.index ["character_count"], name: "index_quotes_on_character_count"
-    t.index ["embedding"], name: "index_quotes_on_embedding", opclass: :vector_cosine_ops, using: :hnsw
     t.index ["line_count"], name: "index_quotes_on_line_count"
     t.index ["score"], name: "index_quotes_on_score"
     t.index ["slug"], name: "index_quotes_on_slug", unique: true
