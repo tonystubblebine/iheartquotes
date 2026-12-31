@@ -5,9 +5,10 @@ class ApplicationController < ActionController::Base
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
 
-  # In production every page lives at one hostname (config.x.canonical_host):
-  # other hostnames (the fly.dev address, www) redirect there, and links the app
-  # builds (permalinks, share images) always use it. Unset elsewhere.
+  # In production everything, the API included, lives at one hostname
+  # (config.x.canonical_host): other hostnames (the fly.dev address, www) redirect
+  # there, and links the app builds (permalinks, share images) always use it.
+  # Unset elsewhere.
   before_action :redirect_to_canonical_host
 
   helper_method :canonical_base

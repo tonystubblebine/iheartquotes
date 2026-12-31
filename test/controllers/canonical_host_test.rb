@@ -36,8 +36,22 @@ class CanonicalHostTest < ActionDispatch::IntegrationTest
     assert_select "link[rel=canonical][href=?]", "https://iheartquotes.com/quotes"
   end
 
-  test "the API answers on any hostname, with canonical links" do
+  test "the API redirects other hostnames too" do
     host! "www.iheartquotes.com"
+    get "/api/1.0/random", params: { source: "dune", max_lines: 3 }
+    assert_redirected_to "https://iheartquotes.com/api/1.0/random?source=dune&max_lines=3"
+    assert_response :moved_permanently
+
+    host! "iheartquotes.fly.dev"
+    get "/api/1.0/random.json"
+    assert_redirected_to "https://iheartquotes.com/api/1.0/random.json"
+
+    get "/api"
+    assert_redirected_to "https://iheartquotes.com/api"
+  end
+
+  test "the API on the canonical host links to canonical URLs" do
+    host! "iheartquotes.com"
     get "/api/1.0/random", params: { source: "dune" }
     assert_response :success
     assert_includes response.body, "[dune] https://iheartquotes.com/quotes/fear_is_the_mind_killer"
@@ -47,7 +61,7 @@ class CanonicalHostTest < ActionDispatch::IntegrationTest
   end
 
   test "the API widget uses canonical URLs for its links and logo" do
-    host! "iheartquotes.fly.dev"
+    host! "iheartquotes.com"
     get "/api/1.0/random", params: { source: "dune", format: "html" }
     assert_response :success
     assert_select ".brand[href=?]", "https://iheartquotes.com/"

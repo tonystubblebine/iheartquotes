@@ -2,11 +2,6 @@ class ApiController < ApplicationController
   # A public, read-only API that other sites call (including via <script> tags).
   skip_forgery_protection
 
-  # Scripts and embeds call this from other hostnames (including the old
-  # www.iheartquotes.com), and many don't follow redirects. Serve them directly;
-  # the links in the response still use the canonical host.
-  skip_before_action :redirect_to_canonical_host, only: :random
-
   # Widget styling arrives from the query string and ends up in a <style> block,
   # so only plain CSS values are let through.
   CSS_FONT = /\A[\w\s,'"-]+\z/
