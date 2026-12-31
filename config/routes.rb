@@ -3,8 +3,6 @@ Rails.application.routes.draw do
 
   get "up" => "rails/health#show", as: :rails_health_check
 
-  get "community", to: "community#index"
-
   # Quotes
   get "quotes/random(/:tag)", to: "quotes#random", as: :random_quote
   resources :quotes, only: [ :index, :show ], param: :slug do
