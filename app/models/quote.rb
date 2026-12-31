@@ -12,6 +12,7 @@ class Quote < ApplicationRecord
   validates :text_key, uniqueness: { message: "matches a quote that already exists" }, allow_nil: true
 
   # How many nearest neighbors to fetch before collapsing duplicate copies.
+  # pgvector's HNSW index returns at most hnsw.ef_search (40 by default) rows anyway.
   SIMILAR_CANDIDATES = 40
 
   scope :embedded, -> { where.not(embedding: nil) }

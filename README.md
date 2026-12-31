@@ -28,7 +28,7 @@ default; set `PGHOST`, `PGUSER` and `PGPASSWORD` to point somewhere else. Then:
 ## Embeddings ("More like this")
 
 Each quote can have a [Voyage AI](https://www.voyageai.com) embedding (`voyage-4-lite`, 512 dimensions) stored in a
-pgvector column, searched by exact cosine distance (about 60 ms at this size, so no vector index; it would slow every write). Quote pages show the five nearest quotes once embeddings exist.
+pgvector column, with an HNSW cosine index. (Without it, searching took 4+ s on the small production database. The index makes bulk writes slow, so for big merges or updates, drop it first and re-create it after.) Quote pages show the five nearest quotes once embeddings exist.
 
     export VOYAGE_API_KEY=...
     bin/rails quotes:embed      # embeds quotes that don't have one yet; safe to re-run
