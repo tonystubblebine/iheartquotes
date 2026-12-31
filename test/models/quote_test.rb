@@ -1,0 +1,70 @@
+require "test_helper"
+
+class QuoteTest < ActiveSupport::TestCase
+  test "computes counts and a slug on create" do
+    quote = Quote.create!(body: "Hello,   World!\r\nSecond line.\r\n", source: "misc")
+    assert_equal "hello_world", quote.slug
+    assert_equal "Hello,   World!\nSecond line.\n", quote.body
+    assert_equal 2, quote.line_count
+    assert_equal quote.body.length, quote.character_count
+  end
+
+  test "slugs are made unique" do
+    a = Quote.create!(body: "Same words")
+    b = Quote.create!(body: "Same words")
+    assert_equal "same_words", a.slug
+    assert_equal "same_words_2", b.slug
+  end
+
+  test "requires a body" do
+    assert_not Quote.new(body: "").valid?
+  end
+
+  test "find_by_slug_or_id! accepts slugs and legacy ids" do
+    assert_equal quotes(:dune), Quote.find_by_slug_or_id!("fear_is_the_mind_killer")
+    assert_equal quotes(:dune), Quote.find_by_slug_or_id!(quotes(:dune).id.to_s)
+    assert_raises(ActiveRecord::RecordNotFound) { Quote.find_by_slug_or_id!("nope") }
+  end
+
+  test "random honors source and size filters" do
+    20.times do
+      assert_equal "dune", Quote.random(source: "dune").source
+      assert_includes %w[dune literature], Quote.random(source: "dune+literature").source
+      assert_equal quotes(:long), Quote.random(min_lines: 3)
+      assert_equal quotes(:long), Quote.random(min_characters: 100)
+      assert_not_equal quotes(:long), Quote.random(max_lines: 3)
+      assert_not_equal quotes(:long), Quote.random(max_characters: 100)
+    end
+  end
+
+  test "random returns nil when nothing matches" do
+    assert_nil Quote.random(source: "nonexistent")
+  end
+
+  test "next_in and previous_in stay within the source" do
+    first, second = [ quotes(:wisdom), quotes(:long) ].sort_by(&:id)
+    assert_equal second, first.next_in("fortune")
+    assert_equal first, second.previous_in("fortune")
+    assert_nil second.next_in("fortune")
+    assert_nil quotes(:dune).next_in("dune")
+  end
+
+  test "genres groups sources by genre" do
+    genres = Quote.genres
+    assert_equal [ [ "dune", 1 ] ], genres["scifi"]
+    assert_equal [ [ "fortune", 2 ], [ "literature", 1 ] ], genres["general"]
+  end
+
+  test "tag_list= replaces tags" do
+    quote = quotes(:dune)
+    quote.tag_list = 'dune "frank herbert"'
+    quote.save!
+    assert_equal [ "dune", "frank herbert" ], quote.reload.tag_names.sort
+  end
+
+  test "as_api_json" do
+    json = quotes(:wisdom).as_api_json("http://x/y")
+    assert_equal "Wisdom is rarely found on the best-seller list.", json[:quote]
+    assert_equal %w[fortune misc_stuff], json[:tags].sort
+  end
+end

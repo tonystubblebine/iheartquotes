@@ -1,0 +1,12 @@
+<div class="quote_box">
+  <div id="quote_<%= quote.id %>" class="quote">
+    <div class="content">
+      <%= format_quote quote.body %>
+    </div>
+    <div class="meta">
+      <%= link_to "Permalink", quote_path(quote) %>
+      <% if quote.score > 0 %>| <%= pluralize(quote.score, "heart") %><% end %>
+    </div>
+    <br class="clear" />
+  </div>
+</div>

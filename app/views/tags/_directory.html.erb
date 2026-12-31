@@ -1,0 +1,11 @@
+<h2 class="category-title">Categories</h2>
+<% left, right = tags.first(75), tags.drop(75) %>
+<div class="grid_4 alpha category_listing">
+  <%= safe_join(left.map { |tag| link_to(tag.display_name, tag_path(tag.name)) }, raw("<span class='separator'> | </span>")) %>
+</div>
+
+<% if right.any? %>
+  <div class="grid_4 omega category_listing">
+    <%= safe_join(right.map { |tag| link_to(tag.display_name, tag_path(tag.name)) }, raw("<span class='separator'> | </span>")) %>
+  </div>
+<% end %>

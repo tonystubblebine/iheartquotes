@@ -1,0 +1,11 @@
+<div class="grid_8">
+  <%= render "tags/directory", tags: @tags %>
+</div>
+
+<div class="grid_8">
+  <% if @quote %>
+    <%= render "quotes/small_show", quote: @quote %>
+  <% else %>
+    <p>No quotes yet.</p>
+  <% end %>
+</div>

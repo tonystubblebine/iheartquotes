@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>I Heart Quotes - Random Quote Widget</title>
+<style>
+  body { color: <%= @color %>; font-family: <%= @font %>; margin: 0; }
+  .widget { width: <%= @width %>; min-height: <%= @height %>; box-sizing: border-box; padding: 10px; background: #c5c5ff; border-radius: 7px; }
+  a { color: <%= @color %>; font-size: 0.9em; line-height: 1.1em; text-decoration: none; }
+  .source { text-align: right; font-size: 0.7em; line-height: 1em; }
+</style>
+</head>
+<body>
+  <div class="widget">
+    <a target="_parent" href="<%= @permalink %>"><%= quote_html_inline(@quote.body) %></a>
+    <div class="source">
+      <a target="_parent" href="<%= random_quote_url(tag: @quote.source) %>">[<%= @quote.source %> quote]</a>
+    </div>
+  </div>
+</body>
+</html>

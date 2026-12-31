@@ -1,0 +1,15 @@
+<h1><%= @tag.display_name %> quotes</h1>
+<div class="tag_info">
+  <% related = @tag.related_tags.to_a %>
+  <% if related.any? %>
+    <span class="related"><strong>Related Tags</strong>
+      <%= safe_join(related.map { |tag| link_to(tag.display_name, tag_path(tag.name)) }, ", ") %>
+    </span>
+  <% end %>
+</div>
+
+<div class="list">
+  <%= will_paginate @quotes %>
+  <%= render partial: "quotes/quote_in_list", collection: @quotes, as: :quote %>
+  <%= will_paginate @quotes %>
+</div>

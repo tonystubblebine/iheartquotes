@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <% if @quote %>
+    <% page_title = @quote.body.squish.truncate(64) %>
+    <% page_description = @quote.body.squish.truncate(155) %>
+    <% page_keywords = @quote.tags.map(&:display_name).join(", ") %>
+  <% elsif @tag %>
+    <% page_title = "#{@tag.display_name} quotes" %>
+    <% page_description = "#{@tag.display_name} quotes" %>
+  <% end %>
+  <title><%= page_title || "Quotes" %></title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="<%= page_description || "iheartquotes is a collection of quotes, fortunes, quips, anecdotes, stories and jokes mostly pulled from the Unix fortune program." %>">
+  <meta name="keywords" content="<%= page_keywords.presence || "quote, quotes, fortune, fortunes, anecdote, anecdotes, story, stories, joke, jokes, unix, api" %>">
+  <meta name="robots" content="index, follow">
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+  <link rel="icon" href="<%= image_path("favicon.png") %>" type="image/png">
+  <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+  <%= javascript_importmap_tags %>
+</head>
+<body>
+  <div id="header" class="clearfix">
+    <div class="container_12">
+      <div id="site-title" class="grid_2"><a href="/">I <em>&hearts;</em> Quotes</a></div>
+      <div class="grid_9">
+        <div id="main_nav" class="navigation">
+          <ul>
+            <li><%= link_to "Home", root_path %></li>
+            <li><%= link_to "Top", quotes_path %></li>
+            <li><%= link_to "Community", community_path %></li>
+            <li class="last"><%= link_to "API", api_docs_path %></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="tagline" class="clearfix">
+    <div class="container_16">
+      A collection of quotes, fortunes, anecdotes, and quips. Get new quotes every day on
+      <a href="https://www.facebook.com/pages/I-Heart-Quotes/138599766182457">Facebook</a>,
+      <a href="https://twitter.com/iheartquotes">Twitter</a>,
+      and <a href="https://blog.iheartquotes.com">Tumblr</a>.
+    </div>
+  </div>
+
+  <div id="archive" class="container_16">
+    <% if notice %><p class="notice"><%= notice %></p><% end %>
+    <%= yield %>
+  </div>
+</body>
+</html>

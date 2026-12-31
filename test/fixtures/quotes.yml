@@ -1,0 +1,35 @@
+wisdom:
+  slug: wisdom_is_rarely_found_on_the_best_seller_list
+  body: "Wisdom is rarely found on the best-seller list.\n"
+  source: fortune
+  genre: general
+  line_count: 1
+  character_count: 49
+  score: 2
+
+dune:
+  slug: fear_is_the_mind_killer
+  body: "I must not fear.\nFear is the mind-killer.\n"
+  source: dune
+  genre: scifi
+  line_count: 2
+  character_count: 40
+  score: 0
+
+long:
+  slug: a_long_one
+  body: "Line one of a long quote.\nLine two of a long quote.\nLine three of a long quote.\nLine four of a long quote.\n"
+  source: fortune
+  genre: general
+  line_count: 4
+  character_count: 104
+  score: 0
+
+quoted:
+  slug: a_quoted_quote
+  body: "\"To be, or not to be.\" -- Hamlet\n"
+  source: literature
+  genre: general
+  line_count: 1
+  character_count: 33
+  score: 0

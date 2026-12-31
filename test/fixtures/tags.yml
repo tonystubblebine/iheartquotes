@@ -1,5 +1,8 @@
-first:
-  id: 1
-  name: wisdom
-  created_at: 2006-09-05 04:58:35 
-  raw_name: nil
+fortune:
+  name: fortune
+dune:
+  name: dune
+literature:
+  name: literature
+misc_stuff:
+  name: misc_stuff

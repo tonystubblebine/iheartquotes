@@ -1,0 +1,6 @@
+<h1>Top Quotes</h1>
+<div class="list">
+  <%= will_paginate @quotes %>
+  <%= render partial: "quotes/quote_in_list", collection: @quotes, as: :quote %>
+  <%= will_paginate @quotes %>
+</div>

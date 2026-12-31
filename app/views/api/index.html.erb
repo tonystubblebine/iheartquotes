@@ -1,0 +1,38 @@
+<h1>API</h1>
+
+<h2>Introduction</h2>
+<p>iheartquotes provides an interface for easily pulling a random quote from its collection. Use it to put a dynamic quote on your web page or in your login script.</p>
+
+<h2>Examples</h2>
+<h3>Show a random fortune when you log in</h3>
+<p>Put this in your <code>.bash_profile</code> or other login startup script. It fetches a random quote, or times out quickly if you're offline.</p>
+<pre><code>alias fortune='curl --max-time 3 -s <%= api_random_url(version: "1.0") %>'
+alias myfortune='curl --max-time 3 -s "<%= api_random_url(version: "1.0", source: "joel_on_software+paul_graham+prog_style") %>"'
+myfortune</code></pre>
+
+<h3>Show a random quote on your website</h3>
+<pre><code><%= %(<iframe width="230" height="165" frameborder="0" scrolling="no"\n  src="#{api_random_url(version: "1.0", format: "html", max_lines: 4, max_characters: 320, width: 225, height: 165)}">\n</iframe>) %></code></pre>
+
+<h2>Documentation</h2>
+<p>The API has a single method. Call this URI with any of the options below as query string parameters:</p>
+<p><code><%= api_random_url(version: "1.0") %></code></p>
+
+<h3>Standard options</h3>
+<p><strong>format</strong>: <code>text</code> (default), <code>html</code>, <code>json</code> or <code>js</code>. You can also use a file extension, e.g. <code>random.json</code>.</p>
+<p><strong>max_lines</strong>: maximum number of lines in the quote.</p>
+<p><strong>min_lines</strong>: minimum number of lines in the quote.</p>
+<p><strong>max_characters</strong>: maximum number of characters in the quote.</p>
+<p><strong>min_characters</strong>: minimum number of characters in the quote.</p>
+<p><strong>source</strong>: pull quotes from one or more of the sources listed below. Separate multiple sources with a space or "+", e.g. <code>calvin+xfiles</code>.</p>
+
+<h3>Valid sources</h3>
+<% @genres.keys.sort.each do |genre| %>
+  <p>From <%= genre %>:
+    <%= safe_join(@genres[genre].map { |source, _| link_to(source, tag_path(source)) }, " ") %>
+  </p>
+<% end %>
+
+<h3>Formatting options</h3>
+<p><strong>show_permalink</strong>: text format only. Set to <code>false</code> or <code>0</code> to leave out the permalink.</p>
+<p><strong>show_source</strong>: text format only. Set to <code>false</code> or <code>0</code> to leave out the source.</p>
+<p><strong>font_family</strong>, <strong>font_color</strong>, <strong>width</strong>, <strong>height</strong>: html format only. Style the widget.</p>

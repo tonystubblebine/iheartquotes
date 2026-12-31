@@ -1,6 +1,15 @@
-first:
-  id: 2
-  tag_id: 1
-  taggable_type: Fortune
-  taggable_id: 1
-  created_at: 2006-09-04 23:03:19
+wisdom_fortune:
+  quote: wisdom
+  tag: fortune
+wisdom_misc:
+  quote: wisdom
+  tag: misc_stuff
+dune_dune:
+  quote: dune
+  tag: dune
+long_fortune:
+  quote: long
+  tag: fortune
+quoted_literature:
+  quote: quoted
+  tag: literature

@@ -1,38 +1,54 @@
 class ApiController < ApplicationController
-  layout nil
+  # A public, read-only API that other sites call (including via <script> tags).
+  skip_forgery_protection
+
+  # Widget styling arrives from the query string and ends up in a <style> block,
+  # so only plain CSS values are let through.
+  CSS_FONT = /\A[\w\s,'"-]+\z/
+  CSS_COLOR = /\A#?\w+\z/
+  CSS_LENGTH = /\A\d+(px|em|%)?\z/
 
   def index
-    @genres = Fortune.get_genres
-    render :layout => "application"
+    @genres = Quote.genres
   end
 
   def random
-    @fortune = Fortune.find_rand(params)
-    if params[:format] == "js"
-      # No good content-type for javascript:
-      # http://annevankesteren.nl/2005/02/javascript-mime-type
-      return render "api/random_js"
-    elsif params[:format] == "mozes"
-      @headers["Content-Type"] = "text/xml"
-      params[:max_characters] = 90
-      @fortune = Fortune.find_rand(params)
-      return render "api/random_mozes"
-    elsif params[:format] == "json"
-      #@headers["Content-Type"] = "text/json"
-      return render :text => @fortune.to_json
-    elsif params[:format] == "html"
-      #@font = params[:font_family] || "Oldtown, Comic Sans, fantasy, Helvetica"
-      @font = params[:font_family] || "Georgia, serif"
-      @width = params[:width] || 580
-      @height = params[:height] || 75
-      @color = params[:font_color] || "#000"
-      @background = params[:background] || "#c5c5ff"
-      return render( :template => "api/random_html")
+    @quote = Quote.random(**params.slice(:source, :max_lines, :min_lines, :max_characters, :min_characters).permit!.to_h.symbolize_keys)
+    return head(:not_found) unless @quote
+
+    permalink = quote_url(@quote)
+    case params[:format]
+    when "json"
+      render json: @quote.as_api_json(permalink)
+    when "js"
+      link = helpers.link_to(helpers.quote_html_inline(@quote.body), permalink)
+      render js: %(document.write("#{helpers.escape_javascript(link)}");)
+    when "html"
+      @font = css_param(:font_family, CSS_FONT, "Georgia, serif")
+      @color = css_param(:font_color, CSS_COLOR, "#000")
+      @width = css_param(:width, CSS_LENGTH, "580")
+      @height = css_param(:height, CSS_LENGTH, "75")
+      @permalink = permalink
+      render :widget, layout: false, formats: :html
     else
-      headers["Content-Type"] = "text/plain"
+      render plain: plain_text(permalink)
     end
   end
 
-  def list
+  private
+
+  def css_param(key, pattern, default)
+    value = params[key].to_s
+    value = "#{value}px" if pattern == CSS_LENGTH && value.match?(/\A\d+\z/)
+    value.match?(pattern) ? value : default
+  end
+
+  def plain_text(permalink)
+    lines = [ @quote.body.rstrip ]
+    footer = []
+    footer << "[#{@quote.source}]" unless %w[0 false].include?(params[:show_source]) || @quote.source.blank?
+    footer << permalink unless %w[0 false].include?(params[:show_permalink])
+    lines << footer.join(" ") if footer.any?
+    lines.join("\n") + "\n"
   end
 end

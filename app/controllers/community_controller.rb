@@ -1,4 +1,4 @@
 class CommunityController < ApplicationController
-  def index 
+  def index
   end
 end

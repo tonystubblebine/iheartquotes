@@ -1,7 +1,28 @@
-*.log
-.DS_Store
-tmp/**/*
-db/schema.rb
-etc
-.svn
-*~
+# Ignore bundler config and local gems.
+/.bundle
+/vendor/bundle
+
+# Ignore all environment files.
+/.env*
+!/.env*.erb
+
+# Ignore all logs and tempfiles.
+/log/*
+/tmp/*
+!/log/.keep
+!/tmp/.keep
+
+# Ignore pidfiles, but keep the directory.
+/tmp/pids/*
+!/tmp/pids/
+!/tmp/pids/.keep
+
+# Ignore storage (uploaded files in development and any SQLite databases).
+/storage/*
+!/storage/.keep
+
+/public/assets
+
+# Ignore master key for decrypting credentials and more.
+/config/master.key
+/config/*.key

@@ -1,15 +1,13 @@
 class HeartsController < ApplicationController
+  # One heart per visitor per quote.
+  def create
+    @quote = Quote.find_by_slug_or_id!(params[:quote_slug])
+    session[:heart_session] ||= SecureRandom.hex(16)
 
-  def list
-  end
+    @quote.hearts.find_or_create_by!(session_id: session[:heart_session]) do |heart|
+      heart.ip_address = request.remote_ip
+    end
 
-  def new
-    @fortune = Fortune.find(params[:id])
-    heart = Heart.new
-    heart.session_id = cookies[:_session_id]
-    heart.ip_address = request.remote_ip
-    heart.fortune = @fortune
-    heart.save
-    return render :partial => "fortune/show", :locals => {:fortune => @fortune, :hide_heartit => true}
+    redirect_to quote_path(@quote), notice: "Thanks for the love!", status: :see_other
   end
 end

@@ -1,2 +1,0 @@
-<%= @fortune.fortune %>
-<% unless params[:show_source] == "0" or params[:show_source] == "false" %>[<%= @fortune.source %>] <% end %><% unless params[:include_permalink] == "0" or params[:show_permalink] == "false" %><%= url_for :only_path => false, :host => 'iheartquotes.com', :controller => "fortune", :action => "show", :id => @fortune.id %><% end %>

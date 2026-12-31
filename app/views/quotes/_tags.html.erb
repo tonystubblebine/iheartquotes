@@ -1,0 +1,7 @@
+<% if quote.tags.any? %>
+  <p class="tags">tagged
+    <% quote.tags.each do |tag| %>
+      <%= link_to tag.display_name, tag_path(tag.name) %>
+    <% end %>
+  </p>
+<% end %>

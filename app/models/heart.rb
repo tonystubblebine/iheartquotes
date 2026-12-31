@@ -1,3 +1,3 @@
-class Heart < ActiveRecord::Base
-  belongs_to :fortune
+class Heart < ApplicationRecord
+  belongs_to :quote, counter_cache: :score
 end

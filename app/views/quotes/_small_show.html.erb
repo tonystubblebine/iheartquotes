@@ -1,0 +1,13 @@
+<div id="quote" class="grid_8">
+  <span style="<%= scale_font(quote.body) %>">
+    <%= format_quote quote.body %>
+  </span>
+</div>
+<br class="clear" />
+
+<div class="quote-meta grid_8">
+  <p class="randomquote"><%= link_to "random quote", random_quote_path %></p>
+  <%= render "quotes/tags", quote: quote %>
+  <%= link_to "permalink", quote_path(quote) %>
+</div>
+<br class="clear" />
