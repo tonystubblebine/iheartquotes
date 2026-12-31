@@ -17,7 +17,7 @@
   <div class="widget">
     <a target="_parent" href="<%= @permalink %>"><%= quote_html_inline(@quote.body) %></a>
     <div class="footer">
-      <a class="brand" target="_parent" href="<%= root_url %>"><%= image_tag image_url("logo.png"), alt: "I \u2665 Quotes", width: 59, height: 16 %></a>
+      <a class="brand" target="_parent" href="<%= root_url %>"><%= image_tag "#{canonical_base}#{image_path("logo.png")}", alt: "I \u2665 Quotes", width: 59, height: 16 %></a>
       <div class="source">
         <a target="_parent" href="<%= random_quote_url(tag: @quote.source) %>">[<%= @quote.source %> quote]</a>
       </div>

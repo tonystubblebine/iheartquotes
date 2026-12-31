@@ -19,8 +19,10 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="<%= page_title || "I \u2665 Quotes" %>">
   <meta property="og:description" content="<%= page_description || "A collection of quotes, fortunes, anecdotes, and quips." %>">
-  <meta property="og:url" content="<%= request.url %>">
-  <meta property="og:image" content="<%= image_url("og-card.png") %>">
+  <% canonical = "#{canonical_base}#{request.path}#{"?page=#{params[:page].to_i}" if params[:page].to_i > 1}" %>
+  <link rel="canonical" href="<%= canonical %>">
+  <meta property="og:url" content="<%= canonical %>">
+  <meta property="og:image" content="<%= canonical_base %><%= image_path("og-card.png") %>">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <%= csrf_meta_tags %>

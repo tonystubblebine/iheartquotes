@@ -22,6 +22,9 @@ Rails.application.configure do
   # config.asset_host = "http://assets.example.com"
 
   # Assume all access to the app is happening through a SSL-terminating reverse proxy.
+  # The one hostname the site lives at; other hostnames redirect to it.
+  config.x.canonical_host = "iheartquotes.com"
+
   config.assume_ssl = true
 
   # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
