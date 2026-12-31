@@ -20,6 +20,14 @@
   <link rel="icon" href="<%= image_path("favicon.png") %>" type="image/png">
   <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
   <%= javascript_importmap_tags %>
+  <% if Rails.env.production? %>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KWTP2G5Q"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
+  <% end %>
 </head>
 <body>
   <header class="site-header">
