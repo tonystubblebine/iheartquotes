@@ -45,3 +45,28 @@ namespace :quotes do
     QuoteDeduplicator.new(apply: ENV["APPLY"] == "1").call
   end
 end
+
+namespace :quotes do
+  desc "Import quotes from a Google Sheet (QUOTES_SHEET=url-or-id) or a CSV file (FILE=path). Optional: SOURCE=name (default medium)"
+  task import_sheet: :environment do
+    csv =
+      if ENV["FILE"].present?
+        File.read(ENV["FILE"], encoding: "UTF-8")
+      elsif ENV["QUOTES_SHEET"].present?
+        QuoteSheetImporter.fetch(ENV["QUOTES_SHEET"], gid: ENV["QUOTES_SHEET_GID"])
+      else
+        abort "Set QUOTES_SHEET to the sheet's URL or id (or FILE to a CSV path)."
+      end
+
+    result = QuoteSheetImporter.new(csv, source: ENV.fetch("SOURCE", "medium")).import!
+    puts "Added #{result.created}, updated #{result.updated}, unchanged #{result.unchanged}, skipped #{result.skipped}."
+    result.problems.each { |problem| puts "  #{problem}" }
+
+    if result.created.positive? && ENV["VOYAGE_API_KEY"].present?
+      puts "Embedding the new quotes..."
+      Quote.embed_missing!
+    elsif result.created.positive?
+      puts "Run quotes:embed (needs VOYAGE_API_KEY) to embed the new quotes."
+    end
+  end
+end

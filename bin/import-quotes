@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Imports quotes from a Google Sheet (shared as "Anyone with the link") with
+# columns Passage, Story (citation title) and URL (citation URL).
+#
+#   QUOTES_SHEET=<sheet url or id> bin/import-quotes            # into the local database
+#   bin/import-quotes --file quotes.csv                         # from a CSV file instead
+#   bin/import-quotes --production                              # into production, on Fly
+#
+# Re-run it whenever the sheet changes: new quotes are added, citations of
+# existing ones are updated. Quotes get the source tag "medium" unless you pass
+# --source NAME. The sheet's address is never stored in the repo. For production
+# set it once as a Fly secret:  fly secrets set QUOTES_SHEET=<url> -a iheartquotes
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+production=false
+source_name=""
+file=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --production) production=true ;;
+    --source) source_name="${2:?--source needs a name}"; shift ;;
+    --file) file="${2:?--file needs a path}"; shift ;;
+    -h|--help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "unknown option: $1 (see --help)" >&2; exit 1 ;;
+  esac
+  shift
+done
+
+if $production; then
+  [ -z "$file" ] || { echo "--file only works locally" >&2; exit 1; }
+  command -v fly >/dev/null || { echo "install flyctl first (https://fly.io/docs/flyctl/install/)" >&2; exit 1; }
+  exec fly ssh console -a iheartquotes -C "env SOURCE=${source_name:-medium} ./bin/rails quotes:import_sheet"
+fi
+
+[ -n "$file" ] || [ -n "${QUOTES_SHEET:-}" ] || { echo "Set QUOTES_SHEET to the sheet's URL or id, or pass --file." >&2; exit 1; }
+[ -z "$file" ] || export FILE="$file"
+[ -z "$source_name" ] || export SOURCE="$source_name"
+exec bin/rails quotes:import_sheet

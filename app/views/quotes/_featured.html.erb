@@ -1,6 +1,7 @@
 <article class="featured" id="quote">
   <blockquote class="quote-text <%= quote_size(quote.body) %>">
     <%= format_quote quote.body %>
+    <%= citation_link quote %>
   </blockquote>
 
   <div class="quote-actions">

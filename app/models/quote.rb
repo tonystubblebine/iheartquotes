@@ -9,6 +9,8 @@ class Quote < ApplicationRecord
 
   validates :body, presence: true
   validates :slug, presence: true, uniqueness: true
+  validates :citation_title, length: { maximum: 500 }
+  validate :citation_url_is_web_address
   validates :text_key, uniqueness: { message: "matches a quote that already exists" }, allow_nil: true
 
   # How many nearest neighbors to fetch before collapsing duplicate copies.
@@ -131,10 +133,27 @@ class Quote < ApplicationRecord
   end
 
   def as_api_json(permalink)
-    { quote: body.strip, source: source, tags: tag_names, link: permalink }
+    { quote: body.strip, source: source, tags: tag_names, link: permalink,
+      citation_title: citation_title, citation_url: citation_url }
+  end
+
+  def cited?
+    citation_title.present? || citation_url.present?
   end
 
   private
+
+  # Citation links are shown to visitors, so only plain http(s) addresses are allowed
+  # (never javascript: and the like).
+  def citation_url_is_web_address
+    return if citation_url.blank?
+
+    uri = URI.parse(citation_url)
+    valid = uri.is_a?(URI::HTTP) && uri.host.present? && citation_url.length <= 2000
+    errors.add(:citation_url, "must be an http or https address") unless valid
+  rescue URI::InvalidURIError
+    errors.add(:citation_url, "must be an http or https address")
+  end
 
   def set_counts
     self.body = body.gsub(/\r\n?/, "\n") if body

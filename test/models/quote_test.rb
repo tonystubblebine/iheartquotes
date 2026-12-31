@@ -67,4 +67,26 @@ class QuoteTest < ActiveSupport::TestCase
     assert_equal "Wisdom is rarely found on the best-seller list.", json[:quote]
     assert_equal %w[fortune misc_stuff], json[:tags].sort
   end
+
+  test "citation urls must be http or https addresses" do
+    quote = quotes(:wisdom)
+    quote.citation_url = "https://medium.com/p/abc"
+    assert quote.valid?
+    [ "javascript:alert(1)", "ftp://example.com/x", "not a url", "https://" ].each do |bad|
+      quote.citation_url = bad
+      assert_not quote.valid?, "#{bad.inspect} should be rejected"
+    end
+    quote.citation_url = ""
+    assert quote.valid?
+  end
+
+  test "cited? and the API json include the citation" do
+    quote = quotes(:wisdom)
+    assert_not quote.cited?
+    quote.update!(citation_title: "A post", citation_url: "https://medium.com/p/abc")
+    assert quote.cited?
+    json = quote.as_api_json("http://x/y")
+    assert_equal "A post", json[:citation_title]
+    assert_equal "https://medium.com/p/abc", json[:citation_url]
+  end
 end

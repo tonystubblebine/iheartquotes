@@ -26,6 +26,15 @@ module ApplicationHelper
     quote_html(text).to_str.gsub(/\n\s*?\n/, "<br />").html_safe
   end
 
+  # "From <title>" linking to the cited piece, for quotes that have a citation.
+  def citation_link(quote)
+    return unless quote.cited?
+
+    label = quote.citation_title.presence || URI.parse(quote.citation_url).host
+    inner = quote.citation_url.present? ? link_to(label, quote.citation_url, rel: "noopener") : label
+    tag.p(safe_join([ "From ", inner ]), class: "citation")
+  end
+
   # Quote text as paragraphs, with a trailing "-- Author" line set apart.
   def format_quote(text)
     body, attribution = split_attribution(text.to_s.strip)

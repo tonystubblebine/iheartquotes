@@ -36,6 +36,21 @@ pgvector column, with an HNSW cosine index. (Without it, searching took 4+ s on 
 The task also needs running after importing new quotes. The embedding model is recorded per quote
 (`embedding_model`), so a different model means re-embedding everything.
 
+## Importing quotes from a Google Sheet
+
+Quotes can carry a citation (`citation_title` and `citation_url`), shown on their pages as "From <title>".
+`bin/import-quotes` loads them from a Google Sheet shared as "Anyone with the link", with columns `Passage`,
+`Story` (the citation title) and `URL`. The sheet's address is kept out of the repo:
+
+    QUOTES_SHEET=<sheet url or id> bin/import-quotes      # local database
+    bin/import-quotes --file quotes.csv                   # or from a CSV file
+    fly secrets set QUOTES_SHEET=<sheet url> -a iheartquotes   # once, for production
+    bin/import-quotes --production                        # runs the import on Fly
+
+It is safe to re-run as the sheet grows: new quotes are added, existing ones get their citation updated, and
+duplicates are skipped. New quotes are tagged `medium` (`--source NAME` to change that), and are embedded
+automatically when `VOYAGE_API_KEY` is set.
+
 ## URLs
 
 | | |

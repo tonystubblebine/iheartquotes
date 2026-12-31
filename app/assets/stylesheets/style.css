@@ -96,6 +96,8 @@ pre code { background: none; padding: 0; }
 .quote-text.sm { font-size: 1.125rem; line-height: 1.65; font-weight: 400; }
 
 .quote-text .attribution { font: 400 1rem/1.5 var(--sans); letter-spacing: 0; color: var(--muted); margin-top: 1rem; }
+.quote-text .citation { font: 400 0.9375rem/1.5 var(--sans); letter-spacing: 0; color: var(--muted); margin: 0.75rem 0 0; }
+.quote-text .citation a { color: var(--text); }
 .quote-text.lg .attribution, .quote-text.md .attribution { font-size: 1.0625rem; }
 
 .featured { padding-block: 1rem 0.5rem; }

@@ -9,6 +9,27 @@ class QuotesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".tags a", 2
   end
 
+  test "show displays the citation, linked, when a quote has one" do
+    get quote_url(quotes(:wisdom))
+    assert_select ".citation", 0
+
+    quotes(:wisdom).update!(citation_title: "The State of Medium", citation_url: "https://medium.com/p/f633e21a172a")
+    get quote_url(quotes(:wisdom))
+    assert_select ".citation", /From The State of Medium/
+    assert_select ".citation a[href=?][rel=noopener]", "https://medium.com/p/f633e21a172a", "The State of Medium"
+  end
+
+  test "a citation with only a url links to its host, and only a title is plain text" do
+    quotes(:wisdom).update!(citation_url: "https://medium.com/p/abc")
+    get quote_url(quotes(:wisdom))
+    assert_select ".citation a", "medium.com"
+
+    quotes(:wisdom).update!(citation_url: nil, citation_title: "A post")
+    get quote_url(quotes(:wisdom))
+    assert_select ".citation", /From A post/
+    assert_select ".citation a", 0
+  end
+
   test "show by legacy numeric id redirects to the slug" do
     get "/quotes/#{quotes(:wisdom).id}"
     assert_redirected_to quote_path(quotes(:wisdom))
