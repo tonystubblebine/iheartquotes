@@ -36,7 +36,10 @@ class QuoteDeduplicator
       if merges.any?
         conn.execute("CREATE TEMP TABLE quote_merges (loser_id bigint PRIMARY KEY, keeper_id bigint NOT NULL) ON COMMIT DROP")
         merges.each_slice(5000) do |slice|
-          conn.execute("INSERT INTO quote_merges VALUES #{slice.map { |l, k| "(#{l.to_i}, #{k.to_i})" }.join(',')}")
+          conn.execute(Quote.sanitize_sql_array([
+            "INSERT INTO quote_merges SELECT * FROM unnest(ARRAY[?]::bigint[], ARRAY[?]::bigint[])",
+            slice.map(&:first), slice.map(&:last)
+          ]))
         end
         conn.execute(<<~SQL)
           INSERT INTO taggings (quote_id, tag_id, created_at, updated_at)
@@ -60,8 +63,10 @@ class QuoteDeduplicator
   def store_text_keys(groups, removed_ids)
     pairs = groups.flat_map { |key, group| group.filter_map { |id, _, _| [ id, key ] unless removed_ids.include?(id) } }
     pairs.each_slice(2000) do |slice|
-      values = slice.map { |id, key| "(#{id.to_i}, #{Quote.connection.quote(key)})" }.join(",")
-      Quote.connection.execute("UPDATE quotes SET text_key = v.k FROM (VALUES #{values}) AS v(id, k) WHERE quotes.id = v.id")
+      Quote.connection.execute(Quote.sanitize_sql_array([
+        "UPDATE quotes SET text_key = v.k FROM unnest(ARRAY[?]::bigint[], ARRAY[?]::text[]) AS v(id, k) WHERE quotes.id = v.id",
+        slice.map(&:first), slice.map(&:last)
+      ]))
     end
   end
 end

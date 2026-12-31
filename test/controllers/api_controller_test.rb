@@ -51,6 +51,7 @@ class ApiControllerTest < ActionDispatch::IntegrationTest
     get "/api/1.0/random", params: { source: "dune", format: "html", width: "225", font_color: "#333" }
     assert_response :success
     assert_select ".widget a[target=_parent]"
+    assert_select ".widget .brand img[src^=?]", "http://www.example.com/assets/logo"
     assert_includes response.body, "width: 225px"
     assert_includes response.body, "color: #333"
   end
