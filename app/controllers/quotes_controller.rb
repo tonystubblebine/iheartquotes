@@ -10,6 +10,7 @@ class QuotesController < ApplicationController
     return redirect_to(quote_path(@quote, tag: params[:tag].presence), status: :moved_permanently) if @quote.slug != params[:slug]
 
     @source = params[:tag].presence || @quote.source
+    @similar = @quote.similar(5).to_a
   end
 
   def random

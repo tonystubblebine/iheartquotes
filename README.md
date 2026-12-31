@@ -5,10 +5,10 @@ A collection of quotes, fortunes, anecdotes and quips, mostly from the Unix `for
 
 ## Setup
 
-You need Ruby (see `.ruby-version`) and a PostgreSQL server. If you don't have one handy:
+You need Ruby (see `.ruby-version`) and a PostgreSQL server with the [pgvector](https://github.com/pgvector/pgvector) extension. If you don't have one handy:
 
     podman run -d --name iheartquotes-pg -e POSTGRES_PASSWORD=postgres \
-      -p 127.0.0.1:5432:5432 -v iheartquotes-pgdata:/var/lib/postgresql docker.io/library/postgres:18
+      -p 127.0.0.1:5432:5432 -v iheartquotes-pgdata:/var/lib/postgresql docker.io/pgvector/pgvector:pg18
 
 (`docker` works the same way.) Point Rails at it with the standard libpq variables, then set up:
 
@@ -23,6 +23,18 @@ You need Ruby (see `.ruby-version`) and a PostgreSQL server. If you don't have o
   `line_count`, `character_count`, and `score` (a cache of its hearts).
 - `tags` and `taggings`: quotes have many tags. Every quote is tagged with its source.
 - `hearts`: one per visitor per quote.
+- `quotes.embedding`: a 512-dimension pgvector column, queried through the `neighbor` gem (`quote.similar`).
+
+## Embeddings ("More like this")
+
+Each quote can have a [Voyage AI](https://www.voyageai.com) embedding (`voyage-4-lite`, 512 dimensions) stored in a
+pgvector column with an HNSW cosine index. Quote pages show the five nearest quotes once embeddings exist.
+
+    export VOYAGE_API_KEY=...
+    bin/rails quotes:embed      # embeds quotes that don't have one yet; safe to re-run
+
+The task also needs running after importing new quotes. The embedding model is recorded per quote
+(`embedding_model`), so a different model means re-embedding everything.
 
 ## URLs
 

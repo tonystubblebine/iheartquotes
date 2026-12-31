@@ -1,2 +1,9 @@
 <%= render "quotes/featured", quote: @quote, permalink: false %>
 <%= render "quotes/navigation", quote: @quote, source: @source %>
+
+<% if @similar.any? %>
+  <h2 class="section-title">More like this</h2>
+  <div class="list similar">
+    <%= render partial: "quotes/quote_in_list", collection: @similar, as: :quote %>
+  </div>
+<% end %>

@@ -2,6 +2,7 @@ class Quote < ApplicationRecord
   has_many :taggings, dependent: :destroy
   has_many :tags, through: :taggings
   has_many :hearts, dependent: :destroy
+  has_neighbors :embedding
 
   before_validation :set_counts
   before_validation :set_slug, on: :create
@@ -9,6 +10,8 @@ class Quote < ApplicationRecord
   validates :body, presence: true
   validates :slug, presence: true, uniqueness: true
 
+  scope :embedded, -> { where.not(embedding: nil) }
+  scope :unembedded, -> { where(embedding: nil) }
   scope :top, -> { order(score: :desc, id: :asc) }
 
   # Quotes carrying any of the given tag names.
@@ -47,6 +50,22 @@ class Quote < ApplicationRecord
         .transform_values { |rows| rows.map { |(_, source), total| [ source, total ] } }
     end
 
+    # Embeds quotes that don't have an embedding yet, a batch at a time, and
+    # returns how many it did. Safe to re-run: it picks up where it left off.
+    def embed_missing!(client: VoyageClient.new, batch_size: 100)
+      done = 0
+      unembedded.in_batches(of: batch_size) do |batch|
+        quotes = batch.to_a
+        vectors = client.embed(quotes.map(&:embedding_text), input_type: "document")
+        quotes.zip(vectors) do |quote, vector|
+          quote.update_columns(embedding: vector, embedding_model: client.model)
+        end
+        done += quotes.size
+        yield done if block_given?
+      end
+      done
+    end
+
     def make_slug(text)
       text.to_s[/\w.*$/m].to_s.lines.first.to_s
         .gsub(/\s+/, "_").gsub(/[^a-z0-9_]/i, "").gsub(/__+/, "_").delete_suffix("_").downcase
@@ -65,6 +84,18 @@ class Quote < ApplicationRecord
 
   def previous_in(source = self.source)
     Quote.tagged_with(Quote.parse_sources(source)).where("quotes.id < ?", id).order(id: :desc).first
+  end
+
+  # What gets embedded: the quote with its "-- Author" line, which carries meaning too.
+  def embedding_text
+    body.squish
+  end
+
+  # Quotes closest in meaning to this one (empty until embeddings exist).
+  def similar(limit = 5)
+    return Quote.none unless embedding
+
+    nearest_neighbors(:embedding, distance: "cosine").limit(limit)
   end
 
   def tag_names

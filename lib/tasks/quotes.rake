@@ -24,3 +24,13 @@ namespace :quotes do
     puts "Imported #{created} quotes from #{path}."
   end
 end
+
+namespace :quotes do
+  desc "Compute Voyage embeddings for quotes that don't have one (needs VOYAGE_API_KEY). Safe to re-run."
+  task embed: :environment do
+    total = Quote.unembedded.count
+    puts "Embedding #{total} quotes with #{VoyageClient::MODEL} (#{VoyageClient::DIMENSIONS} dimensions)..."
+    Quote.embed_missing! { |done| puts "  #{done}/#{total}" if (done % 1000).zero? || done == total }
+    puts "Done."
+  end
+end

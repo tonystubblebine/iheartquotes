@@ -38,6 +38,19 @@ class QuotesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".navigation_bar a[href=?]", quote_path(second, tag: "fortune")
   end
 
+  test "show lists similar quotes once embeddings exist" do
+    get quote_url(quotes(:wisdom))
+    assert_select ".similar", 0
+
+    v = ->(tilt) { Array.new(512, 0.0).tap { |a| a[0] = 1.0; a[1] = tilt } }
+    quotes(:wisdom).update_columns(embedding: v.(0.0))
+    quotes(:dune).update_columns(embedding: v.(0.1))
+    get quote_url(quotes(:wisdom))
+    assert_select "h2", "More like this"
+    assert_select ".similar .quote_box", 1
+    assert_select ".similar", /Fear is the mind-killer/
+  end
+
   test "random redirects to a quote in the tag" do
     get random_quote_url(tag: "dune")
     assert_redirected_to quote_path(quotes(:dune), tag: "dune")
