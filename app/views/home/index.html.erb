@@ -1,11 +1,8 @@
-<div class="grid_8">
-  <%= render "tags/directory", tags: @tags %>
-</div>
+<% if @quote %>
+  <%= render "quotes/featured", quote: @quote %>
+<% else %>
+  <p>No quotes yet.</p>
+<% end %>
 
-<div class="grid_8">
-  <% if @quote %>
-    <%= render "quotes/small_show", quote: @quote %>
-  <% else %>
-    <p>No quotes yet.</p>
-  <% end %>
-</div>
+<h2 class="section-title">Browse by category</h2>
+<%= render "tags/directory", tags: @tags %>

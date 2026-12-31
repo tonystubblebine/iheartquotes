@@ -9,7 +9,7 @@
     <% page_title = "#{@tag.display_name} quotes" %>
     <% page_description = "#{@tag.display_name} quotes" %>
   <% end %>
-  <title><%= page_title || "Quotes" %></title>
+  <title><%= page_title ? "#{page_title} · I ♥ Quotes" : "I ♥ Quotes" %></title>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="<%= page_description || "iheartquotes is a collection of quotes, fortunes, quips, anecdotes, stories and jokes mostly pulled from the Unix fortune program." %>">
@@ -22,33 +22,31 @@
   <%= javascript_importmap_tags %>
 </head>
 <body>
-  <div id="header" class="clearfix">
-    <div class="container_12">
-      <div id="site-title" class="grid_2"><a href="/">I <em>&hearts;</em> Quotes</a></div>
-      <div class="grid_9">
-        <div id="main_nav" class="navigation">
-          <ul>
-            <li><%= link_to "Home", root_path %></li>
-            <li><%= link_to "Top", quotes_path %></li>
-            <li><%= link_to "Community", community_path %></li>
-            <li class="last"><%= link_to "API", api_docs_path %></li>
-          </ul>
-        </div>
-      </div>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="<%= root_path %>">I <span class="heart">&hearts;</span> Quotes</a>
+      <nav class="site-nav">
+        <%= link_to "Top", quotes_path %>
+        <%= link_to "Categories", tags_path %>
+        <%= link_to "Community", community_path %>
+        <%= link_to "API", api_docs_path %>
+      </nav>
     </div>
-  </div>
-  <div id="tagline" class="clearfix">
-    <div class="container_16">
-      A collection of quotes, fortunes, anecdotes, and quips. Get new quotes every day on
-      <a href="https://www.facebook.com/pages/I-Heart-Quotes/138599766182457">Facebook</a>,
-      <a href="https://twitter.com/iheartquotes">Twitter</a>,
-      and <a href="https://blog.iheartquotes.com">Tumblr</a>.
-    </div>
-  </div>
+  </header>
 
-  <div id="archive" class="container_16">
+  <main class="wrap">
     <% if notice %><p class="notice"><%= notice %></p><% end %>
     <%= yield %>
-  </div>
+  </main>
+
+  <footer class="site-footer wrap">
+    <p>A collection of quotes, fortunes, anecdotes, and quips.</p>
+    <p>
+      New quotes every day on
+      <a href="https://www.facebook.com/pages/I-Heart-Quotes/138599766182457">Facebook</a>,
+      <a href="https://twitter.com/iheartquotes">Twitter</a> and
+      <a href="https://blog.iheartquotes.com">Tumblr</a>.
+    </p>
+  </footer>
 </body>
 </html>

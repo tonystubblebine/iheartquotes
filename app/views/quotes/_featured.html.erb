@@ -1,0 +1,15 @@
+<article class="featured" id="quote">
+  <blockquote class="quote-text <%= quote_size(quote.body) %>">
+    <%= format_quote quote.body %>
+  </blockquote>
+
+  <div class="quote-actions">
+    <%= link_to "Random quote", random_quote_path, class: "button" %>
+    <%= button_to "♥ #{quote.score}", quote_hearts_path(quote), class: "heart-button", title: "I heart this", form_class: "heart-form" %>
+    <% unless local_assigns[:permalink] == false %>
+      <%= link_to "Permalink", quote_path(quote), class: "permalink" %>
+    <% end %>
+  </div>
+
+  <%= render "quotes/tags", quote: quote %>
+</article>

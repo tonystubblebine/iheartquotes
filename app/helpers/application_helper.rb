@@ -1,17 +1,13 @@
 module ApplicationHelper
-  def longest_line(text)
-    text.to_s.lines.map { |line| line.chomp.length }.max || 0
-  end
-
-  # Shrinks the font for quotes with long lines (e.g. wide ASCII art) so they fit.
-  def scale_font(text)
-    longest = longest_line(text)
-    if longest <= 37
-      "font-size: 100%; line-height: 100%"
-    elsif longest < 80
-      format("font-size: %.2f%%; line-height: %.0fpx;", (37.0 / longest) * 100, (37.0 / longest) * 60)
+  # A size class for showing a quote: short ones large, long ones at reading size.
+  def quote_size(text)
+    text = text.to_s.strip
+    if text.length <= 110 && text.count("\n") <= 1
+      "lg"
+    elsif text.length <= 280
+      "md"
     else
-      "font-size: 16px; line-height: 18px;"
+      "sm"
     end
   end
 
@@ -30,7 +26,22 @@ module ApplicationHelper
     quote_html(text).to_str.gsub(/\n\s*?\n/, "<br />").html_safe
   end
 
+  # Quote text as paragraphs, with a trailing "-- Author" line set apart.
   def format_quote(text)
-    simple_format(quote_html(text), {}, sanitize: false)
+    body, attribution = split_attribution(text.to_s.strip)
+    html = simple_format(quote_html(body), {}, sanitize: false)
+    return html unless attribution
+
+    html + tag.p("\u2014 #{attribution}", class: "attribution")
+  end
+
+  # ["Quote text", "Author"] when the last lines start with "--", else [text, nil].
+  def split_attribution(text)
+    lines = text.lines
+    index = lines.rindex { |line| line.match?(/\A\s*(-{1,3}|\u2014)\s*\S/) }
+    return [ text, nil ] if index.nil? || index.zero?
+
+    attribution = lines[index..].join.sub(/\A\s*(-{1,3}|\u2014)\s*/, "").squish
+    [ lines[0...index].join.strip, attribution ]
   end
 end

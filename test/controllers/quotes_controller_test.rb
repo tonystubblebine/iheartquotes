@@ -22,7 +22,8 @@ class QuotesControllerTest < ActionDispatch::IntegrationTest
 
   test "curly quotes are applied to fully quoted quotes" do
     get quote_url(quotes(:quoted))
-    assert_includes response.body, "&ldquo;To be, or not to be.&rdquo; -- Hamlet"
+    assert_includes response.body, "&ldquo;To be, or not to be.&rdquo;"
+    assert_select ".attribution", "\u2014 Hamlet"
   end
 
   test "quote text is escaped" do

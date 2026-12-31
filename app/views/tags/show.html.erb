@@ -2,7 +2,7 @@
 <div class="tag_info">
   <% related = @tag.related_tags.to_a %>
   <% if related.any? %>
-    <span class="related"><strong>Related Tags</strong>
+    <span class="related">Related:
       <%= safe_join(related.map { |tag| link_to(tag.display_name, tag_path(tag.name)) }, ", ") %>
     </span>
   <% end %>

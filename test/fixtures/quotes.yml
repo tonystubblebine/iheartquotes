@@ -27,9 +27,9 @@ long:
 
 quoted:
   slug: a_quoted_quote
-  body: "\"To be, or not to be.\" -- Hamlet\n"
+  body: "\"To be, or not to be.\"\n-- Hamlet\n"
   source: literature
   genre: general
-  line_count: 1
+  line_count: 2
   character_count: 33
   score: 0

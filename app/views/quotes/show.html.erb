@@ -1,21 +1,2 @@
-<div class="container_16">
-  <div class="quote-meta grid_9">
-    <p class="randomquote"><%= link_to "random quote", random_quote_path %></p>
-    <%= render "quotes/tags", quote: @quote %>
-    <p class="heartquote">
-      <%= button_to "I ♥ this (#{@quote.score})", quote_hearts_path(@quote), class: "heart-button" %>
-    </p>
-  </div>
-  <br class="clear" />
-
-  <div id="quote" class="grid_16">
-    <span style="<%= scale_font(@quote.body) %>">
-      <%= format_quote @quote.body %>
-    </span>
-  </div>
-  <br class="clear" />
-
-  <div class="grid_16">
-    <%= render "quotes/navigation", quote: @quote, source: @source %>
-  </div>
-</div>
+<%= render "quotes/featured", quote: @quote, permalink: false %>
+<%= render "quotes/navigation", quote: @quote, source: @source %>
