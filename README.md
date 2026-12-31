@@ -10,9 +10,9 @@ You need Ruby (see `.ruby-version`) and a PostgreSQL server with the [pgvector](
     podman run -d --name iheartquotes-pg -e POSTGRES_PASSWORD=postgres \
       -p 127.0.0.1:5432:5432 -v iheartquotes-pgdata:/var/lib/postgresql docker.io/pgvector/pgvector:pg18
 
-(`docker` works the same way.) Point Rails at it with the standard libpq variables, then set up:
+(`docker` works the same way.) Development and test connect to `127.0.0.1` as `postgres`/`postgres` by
+default; set `PGHOST`, `PGUSER` and `PGPASSWORD` to point somewhere else. Then:
 
-    export PGHOST=127.0.0.1 PGUSER=postgres PGPASSWORD=postgres
     bin/setup          # installs gems, creates the databases, loads the ~56,000 original quotes
     bin/dev            # http://localhost:3000
     bin/rails test
