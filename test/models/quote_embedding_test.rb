@@ -44,6 +44,23 @@ class QuoteEmbeddingTest < ActiveSupport::TestCase
     assert_equal [ quotes(:dune) ], quotes(:wisdom).similar(1).to_a
   end
 
+  test "similar leaves out copies of the quote itself and collapses copies of results" do
+    quotes(:wisdom).update_columns(embedding: vec(1))
+    # Same words as :wisdom, different punctuation and spacing.
+    copy = Quote.create!(body: "Wisdom is  rarely found on the BEST SELLER list", source: "other")
+    copy.update_columns(embedding: vec(1))
+    quotes(:dune).update_columns(embedding: vec(1, 0.2), score: 0)
+    # Three copies of :dune's text; the best-loved one should win.
+    loved = Quote.create!(body: "I must not fear. Fear is the mind killer!", source: "a", score: 7)
+    old = Quote.create!(body: "i must not fear.   fear is the mind-killer", source: "b")
+    loved.update_columns(embedding: vec(1, 0.2))
+    old.update_columns(embedding: vec(1, 0.2))
+    quotes(:long).update_columns(embedding: vec(2))
+
+    result = quotes(:wisdom).similar(5)
+    assert_equal [ loved, quotes(:long) ], result
+  end
+
   test "similar is empty without an embedding" do
     assert_empty quotes(:wisdom).similar
   end

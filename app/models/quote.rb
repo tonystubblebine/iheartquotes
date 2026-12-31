@@ -10,6 +10,10 @@ class Quote < ApplicationRecord
   validates :body, presence: true
   validates :slug, presence: true, uniqueness: true
 
+  # How many neighbors to fetch before collapsing duplicates. pgvector's HNSW
+  # index returns at most hnsw.ef_search (40 by default) rows anyway.
+  SIMILAR_CANDIDATES = 40
+
   scope :embedded, -> { where.not(embedding: nil) }
   scope :unembedded, -> { where(embedding: nil) }
   scope :top, -> { order(score: :desc, id: :asc) }
@@ -91,11 +95,21 @@ class Quote < ApplicationRecord
     body.squish
   end
 
-  # Quotes closest in meaning to this one (empty until embeddings exist).
-  def similar(limit = 5)
-    return Quote.none unless embedding
+  # The corpus holds many copies of the same quote (overlapping fortune files),
+  # differing in punctuation, whitespace or case. They compare equal here.
+  def dedupe_key
+    body.downcase.gsub(/[^[:alnum:]]/, "")
+  end
 
-    nearest_neighbors(:embedding, distance: "cosine").limit(limit)
+  # Quotes closest in meaning to this one: never a copy of this quote, and one
+  # copy of each result (the best-loved, then oldest). Empty until embeddings exist.
+  def similar(limit = 5)
+    return [] unless embedding
+
+    candidates = nearest_neighbors(:embedding, distance: "cosine").limit(SIMILAR_CANDIDATES).to_a
+    candidates.group_by(&:dedupe_key).except(dedupe_key).values
+      .map { |copies| copies.min_by { |quote| [ -quote.score, quote.id ] } }
+      .first(limit)
   end
 
   def tag_names
