@@ -2,12 +2,36 @@ module SeoHelper
   BRAND = "I \u2665 Quotes".freeze
   CC_LICENSE_URL = "https://creativecommons.org/licenses/by-sa/4.0/".freeze
 
+  DOUBLE_QUOTES = "\"\u201C\u201D\u201E\u00AB\u00BB".freeze
+
+  # A quote's text for use inside our own quotation marks (titles, descriptions, previews):
+  # without the quotation marks it may already carry, so we never show them doubled.
+  # Only marks that wrap the text are removed; quotations inside it are left alone.
+  def unquoted(text)
+    t = text.to_s.squish
+    marks = ->(string) { string.count(DOUBLE_QUOTES) }
+    starts = t.match?(/\A[#{DOUBLE_QUOTES}]/)
+    ends = t.match?(/[#{DOUBLE_QUOTES}]\z/)
+    inner = t[(starts ? 1 : 0)...(ends ? -1 : t.length)].to_s
+
+    if starts && ends && marks.(inner).zero?        # "a single wrapped quotation"
+      t = inner
+    elsif starts && marks.(t).odd?                  # an opening mark that is never closed
+      t = t.sub(/\A[#{DOUBLE_QUOTES}]+/, "")
+    elsif ends && marks.(t).odd?                    # a closing mark that was never opened
+      t = t.sub(/[#{DOUBLE_QUOTES}]+\z/, "")
+    end
+    # 'Single-quoted' text: only when nothing inside is an apostrophe.
+    t = t[1..-2] if t.match?(/\A['\u2018].*['\u2019]\z/) && t[1..-2].count("'\u2018\u2019").zero?
+    t.strip
+  end
+
   # <title>: the page's own title (set by the controller) or one built from the quote/category.
   def seo_heading
     return @page_title if @page_title
 
     if @quote
-      text = "\u201C#{@quote.body.squish.truncate(60, separator: " ")}\u201D"
+      text = "\u201C#{unquoted(@quote.body).truncate(60, separator: " ")}\u201D"
       @quote.author.present? ? "#{text} \u2014 #{@quote.author}" : text
     elsif @tag
       count = number_with_delimiter(@quotes.total_entries)
@@ -24,9 +48,9 @@ module SeoHelper
 
     if @quote
       by = " \u2014 #{@quote.author}" if @quote.author.present?
-      "\u201C#{@quote.body.squish.truncate(110, separator: " ")}\u201D#{by}. More quotes like this on #{BRAND}.".truncate(160)
+      "\u201C#{unquoted(@quote.body).truncate(110, separator: " ")}\u201D#{by}. More quotes like this on #{BRAND}.".truncate(160)
     elsif @tag
-      first = @quotes.first&.body&.squish&.truncate(80, separator: " ")
+      first = @quotes.first&.body&.then { |b| unquoted(b).truncate(80, separator: " ") }
       "Read #{number_with_delimiter(@quotes.total_entries)} quotes#{" by #{@tag_author}" if @tag_author}#{", including \u201C#{first}\u201D" if first}.".truncate(160)
     else
       "A collection of quotes, fortunes, anecdotes and quips."

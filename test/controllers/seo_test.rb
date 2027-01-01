@@ -23,6 +23,14 @@ class SeoTest < ActionDispatch::IntegrationTest
     assert_select "meta[name=robots][content='index, follow']"
   end
 
+  test "a quote that already carries quotation marks is not wrapped in a second pair in the title or description" do
+    quotes(:wisdom).update_columns(body: "\"Wisdom is rarely found on the best-seller list.\"\n")
+    get quote_url(quotes(:wisdom))
+    assert_select "title", "\u201CWisdom is rarely found on the best-seller list.\u201D \u00B7 I \u2665 Quotes"
+    assert_select "meta[name=description][content^=?]", "\u201CWisdom is rarely found on the best-seller list.\u201D"
+    assert_select "meta[property='og:title'][content=?]", "\u201CWisdom is rarely found on the best-seller list.\u201D"
+  end
+
   test "Wikiquote quotes are indexable too" do
     quotes(:wisdom).update!(attribution_name: "Wikiquote: X", attribution_url: "https://en.wikiquote.org/wiki/X")
     get quote_url(quotes(:wisdom))
@@ -139,5 +147,34 @@ class SitemapsTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "<loc>https://iheartquotes.com/</loc>"
   ensure
     Rails.configuration.x.canonical_host = original
+  end
+end
+
+class SeoQuotedTextTest < ActionView::TestCase
+  include SeoHelper
+
+  test "marks that wrap a quotation are removed" do
+    assert_equal "To be, or not to be.", unquoted("\"To be, or not to be.\"")
+    assert_equal "To be, or not to be.", unquoted("\u201CTo be, or not to be.\u201D")
+    assert_equal "Hello there", unquoted("  \u201CHello\n there\u201D ")
+    assert_equal "Live and let live.", unquoted("'Live and let live.'")
+    assert_equal "Live and let live.", unquoted("\u2018Live and let live.\u2019")
+  end
+
+  test "an unclosed opening mark or an unopened closing mark is removed" do
+    assert_equal "But where shall wisdom be found? And where is the place of understanding?",
+                 unquoted("\"But where shall wisdom be found? And where is the place of understanding?")
+    assert_equal "and that was the end of it.", unquoted("and that was the end of it.\"")
+  end
+
+  test "quotations inside the text are left alone" do
+    assert_equal "He said \"hello\" to me.", unquoted("He said \"hello\" to me.")
+    assert_equal "\"a\" said \"b\"", unquoted("\"a\" said \"b\"")
+    assert_equal "She said \u201Cstop\u201D.", unquoted("She said \u201Cstop\u201D.")
+  end
+
+  test "apostrophes are not quotation marks" do
+    assert_equal "Don't stop 'til you get enough", unquoted("Don't stop 'til you get enough")
+    assert_equal "'Tis the season, isn't it", unquoted("'Tis the season, isn't it")
   end
 end
