@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_000007) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -46,6 +46,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_000007) do
     t.string "attribution_url"
     t.index ["character_count"], name: "index_quotes_on_character_count"
     t.index ["line_count"], name: "index_quotes_on_line_count"
+    t.index ["score", "id"], name: "index_quotes_on_score_and_id", order: { score: :desc }
     t.index ["slug"], name: "index_quotes_on_slug", unique: true
     t.index ["source"], name: "index_quotes_on_source"
     t.index ["text_key"], name: "index_quotes_on_text_key"

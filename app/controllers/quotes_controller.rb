@@ -1,7 +1,7 @@
 class QuotesController < ApplicationController
   # Top quotes, by hearts.
   def index
-    @quotes = Quote.top.paginate(page: params[:page])
+    @quotes = Quote.top.paginate(page: params[:page], total_entries: Quote.total_count)
     @page_title = "Top quotes#{" (page #{@quotes.current_page})" if @quotes.current_page > 1}"
     @page_description = "The most loved quotes on I \u2665 Quotes, ranked by hearts."
     @noindex = @quotes.current_page > 1

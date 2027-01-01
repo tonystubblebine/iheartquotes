@@ -67,21 +67,43 @@ class Quote < ApplicationRecord
 
     # A random quote, optionally narrowed by source tag(s) and size limits.
     def random(source: nil, max_lines: nil, min_lines: nil, max_characters: nil, min_characters: nil)
-      scope = tagged_with(parse_sources(source))
+      scope = all
       scope = scope.where(line_count: ..max_lines.to_i) if max_lines.present?
       scope = scope.where(line_count: min_lines.to_i..) if min_lines.present?
       scope = scope.where(character_count: ..max_characters.to_i) if max_characters.present?
       scope = scope.where(character_count: min_characters.to_i..) if min_characters.present?
 
+      sources = parse_sources(source)
+      return random_within_sources(scope, sources) if sources.any?
+
+      # Counting every quote to pick an offset is slow with ~800,000 quotes. Instead jump to a
+      # random id and take the next quote that fits (uses the primary key; gaps in the ids
+      # make a few quotes slightly likelier, which doesn't matter for a random quote).
+      lowest, highest = scope.minimum(:id), scope.maximum(:id)
+      return nil unless lowest
+
+      pick = SecureRandom.random_number(lowest..highest)
+      scope.where("quotes.id >= ?", pick).order(:id).first || scope.order(:id).first
+    end
+
+    def random_within_sources(scope, sources)
+      scope = scope.tagged_with(sources)
       count = scope.count
       count.zero? ? nil : scope.order(:id).offset(SecureRandom.random_number(count)).first
     end
 
+    # The number of quotes, cached (counting ~800,000 rows on every page view is slow).
+    def total_count
+      Rails.cache.fetch("quotes/total_count", expires_in: 10.minutes) { count }
+    end
+
     # { "geek" => [["esr", 12], ["math", 40]], ... }
     def genres
-      group(:genre, :source).order(:genre, :source).count
-        .group_by { |(genre, _), _| genre.presence || "other" }
-        .transform_values { |rows| rows.map { |(_, source), total| [ source, total ] } }
+      Rails.cache.fetch("quotes/genres", expires_in: 1.hour) do
+        group(:genre, :source).order(:genre, :source).count
+          .group_by { |(genre, _), _| genre.presence || "other" }
+          .transform_values { |rows| rows.map { |(_, source), total| [ source, total ] } }
+      end
     end
 
     # Embeds quotes that don't have an embedding yet, a batch at a time, and
