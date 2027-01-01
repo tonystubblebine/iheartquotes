@@ -73,10 +73,10 @@ are skipped, so it is safe to re-run.
 | | |
 |---|---|
 | `/` | categories and a random short quote |
-| `/quotes` | top quotes, by hearts |
 | `/quotes/:slug` | a quote (numeric ids from the old site also work) |
 | `/quotes/random(/:tag)` | redirects to a random quote, optionally within a tag |
-| `/tags`, `/tags/:name` | tag directory and quotes by tag |
+| `/tags/:name` | a category (an author or topic) and its quotes |
+| `/search?q=` | search: exact category matches first, then up to 100 quotes containing the words |
 | `/api`, `/api/1.0/random` | API docs and the random-quote API (text, json, js, html) |
 | `/fortune/...` | redirects from the site's old URLs, when quotes were "fortunes" |
 

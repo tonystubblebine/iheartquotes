@@ -42,11 +42,9 @@
           <%= image_tag "logo.png", alt: "I \u2665 Quotes", width: 133, height: 36 %>
         </picture>
       </a>
-      <nav class="site-nav">
-        <%= link_to "Top", quotes_path %>
-        <%= link_to "Categories", tags_path %>
-        <%= link_to "API", api_docs_path %>
-      </nav>
+      <%= form_with url: search_path, method: :get, class: "site-search", role: "search", data: { turbo: false } do |f| %>
+        <%= f.search_field :q, value: params[:q], placeholder: "Search quotes and categories", "aria-label": "Search quotes and categories", maxlength: 100, autocomplete: "off" %>
+      <% end %>
     </div>
   </header>
 
@@ -57,6 +55,7 @@
 
   <footer class="site-footer wrap">
     <p>A collection of quotes, fortunes, anecdotes, and quips.</p>
+    <p><%= link_to "API", api_docs_path %></p>
   </footer>
 </body>
 </html>

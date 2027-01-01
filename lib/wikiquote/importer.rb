@@ -113,7 +113,7 @@ module Wikiquote
       @rows << {
         slug: unique_slug(body),
         body: body,
-        source: slugify(category),
+        source: Tag.slugify(category).presence || "wikiquote",
         author: author&.first(255),
         citation_title: candidate.source&.first(500),
         citation_url: candidate.source_url&.then { |u| u if u.length <= 2000 },
@@ -176,10 +176,6 @@ module Wikiquote
       index = 1
       slug = "#{base}_#{index += 1}" until @slugs.add?(slug.hash)
       slug
-    end
-
-    def slugify(name)
-      I18n.transliterate(name.to_s).downcase.gsub(/[^a-z0-9]+/, "_").squeeze("_").delete_prefix("_").delete_suffix("_").first(100).presence || "wikiquote"
     end
   end
 end

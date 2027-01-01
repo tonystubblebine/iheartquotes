@@ -10,8 +10,8 @@ class CanonicalHostTest < ActionDispatch::IntegrationTest
 
   test "other hostnames redirect to the canonical one, keeping path and query" do
     host! "iheartquotes.fly.dev"
-    get "/quotes?page=2"
-    assert_redirected_to "https://iheartquotes.com/quotes?page=2"
+    get "/tags/fortune?page=2"
+    assert_redirected_to "https://iheartquotes.com/tags/fortune?page=2"
     assert_response :moved_permanently
 
     host! "www.iheartquotes.com"
@@ -30,10 +30,10 @@ class CanonicalHostTest < ActionDispatch::IntegrationTest
     assert_select "meta[property='og:image'][content^=?]", "https://iheartquotes.com/assets/og-card"
   end
 
-  test "paged lists keep their page in the canonical URL" do
+  test "category pages have a canonical URL without query parameters" do
     host! "iheartquotes.com"
-    get "/quotes"
-    assert_select "link[rel=canonical][href=?]", "https://iheartquotes.com/quotes"
+    get "/tags/fortune"
+    assert_select "link[rel=canonical][href=?]", "https://iheartquotes.com/tags/fortune"
   end
 
   test "the API redirects other hostnames too" do
@@ -77,7 +77,7 @@ class CanonicalHostTest < ActionDispatch::IntegrationTest
   test "nothing redirects when no canonical host is configured" do
     Rails.configuration.x.canonical_host = nil
     host! "iheartquotes.fly.dev"
-    get "/quotes"
+    get "/tags/fortune"
     assert_response :success
   end
 end

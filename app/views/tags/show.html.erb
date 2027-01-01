@@ -2,7 +2,7 @@
   <%= json_ld({ "@context" => "https://schema.org", "@type" => "CollectionPage", "name" => @tag_heading,
                 "url" => "#{canonical_base}#{tag_path(@tag.name)}", "numberOfItems" => @quotes.total_entries,
                 "about" => (@tag_author ? { "@type" => "Person", "name" => @tag_author } : { "@type" => "Thing", "name" => @tag.display_name }) }) %>
-  <%= json_ld breadcrumb_json_ld([ "Home", "#{canonical_base}/" ], [ "Categories", "#{canonical_base}#{tags_path}" ], [ @tag_heading, "#{canonical_base}#{tag_path(@tag.name)}" ]) %>
+  <%= json_ld breadcrumb_json_ld([ "Home", "#{canonical_base}/" ], [ @tag_heading, "#{canonical_base}#{tag_path(@tag.name)}" ]) %>
 <% end %>
 <h1><%= @tag_heading %></h1>
 <p class="tag-intro"><%= number_with_delimiter(@quotes.total_entries) %> <%= "quote".pluralize(@quotes.total_entries) %><%= " by #{@tag_author}" if @tag_author %>, with sources where we have them. Most loved first.</p>

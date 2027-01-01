@@ -65,6 +65,13 @@ class Quote < ApplicationRecord
       value.to_s.split(/[\s+]+/).reject(&:blank?)
     end
 
+    # Quotes containing these words, in this order (exact words: no stemming), best loved first.
+    # Served by the GIN index on to_tsvector('simple', body).
+    def search(text, limit: 100)
+      where("to_tsvector('simple', body) @@ phraseto_tsquery('simple', ?)", text)
+        .order(score: :desc, character_count: :asc, id: :asc).limit(limit)
+    end
+
     # A random quote, optionally narrowed by source tag(s) and size limits.
     def random(source: nil, max_lines: nil, min_lines: nil, max_characters: nil, min_characters: nil)
       scope = all
@@ -90,11 +97,6 @@ class Quote < ApplicationRecord
       scope = scope.tagged_with(sources)
       count = scope.count
       count.zero? ? nil : scope.order(:id).offset(SecureRandom.random_number(count)).first
-    end
-
-    # The number of quotes, cached (counting ~800,000 rows on every page view is slow).
-    def total_count
-      Rails.cache.fetch("quotes/total_count", expires_in: 10.minutes) { count }
     end
 
     # { "geek" => [["esr", 12], ["math", 40]], ... }

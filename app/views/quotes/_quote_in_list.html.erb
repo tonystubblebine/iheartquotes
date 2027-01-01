@@ -3,6 +3,8 @@
     <%= format_quote quote.body %>
   </blockquote>
   <div class="meta">
+    <% label = quote.author.presence || Tag.new(name: quote.source.to_s).display_name %>
+    <% if quote.source.present? %><%= link_to label, tag_path(quote.source) %><% end %>
     <%= link_to "Permalink", quote_path(quote) %>
     <% if quote.score > 0 %><span>&hearts; <%= quote.score %></span><% end %>
   </div>

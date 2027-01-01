@@ -1,0 +1,28 @@
+<h1>Search</h1>
+
+<% if @query.length < SearchController::MIN_LENGTH %>
+  <p class="search-note">Type at least two characters to search quotes and categories.</p>
+<% else %>
+  <p class="search-note">Results for <strong>&ldquo;<%= @query %>&rdquo;</strong></p>
+
+  <% if @category %>
+    <h2 class="section-title">Category</h2>
+    <ul class="pills search-categories">
+      <li><%= link_to "#{@category.display_name.titleize} (#{number_with_delimiter(@category_count)})", tag_path(@category.name) %></li>
+    </ul>
+  <% end %>
+
+  <% if @too_broad %>
+    <p class="search-note">That search is too broad. Try more specific words.</p>
+  <% elsif @quotes.any? %>
+    <h2 class="section-title">Quotes</h2>
+    <div class="list">
+      <%= render partial: "quotes/quote_in_list", collection: @quotes, as: :quote %>
+    </div>
+    <% if @more %>
+      <p class="search-note">Showing the first <%= SearchController::MAX_QUOTES %> matches. Add more words to narrow it down.</p>
+    <% end %>
+  <% elsif @category.nil? %>
+    <p class="search-note">No quotes or categories match &ldquo;<%= @query %>&rdquo;. Try fewer or different words.</p>
+  <% end %>
+<% end %>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2027_01_01_000001) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_02_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -44,6 +44,7 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_000001) do
     t.string "citation_url"
     t.string "attribution_name"
     t.string "attribution_url"
+    t.index "to_tsvector('simple'::regconfig, body)", name: "index_quotes_on_body_tsv", using: :gin
     t.index ["character_count"], name: "index_quotes_on_character_count"
     t.index ["line_count"], name: "index_quotes_on_line_count"
     t.index ["score", "id"], name: "index_quotes_on_score_and_id", order: { score: :desc }

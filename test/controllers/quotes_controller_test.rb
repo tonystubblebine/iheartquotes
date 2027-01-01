@@ -82,13 +82,6 @@ class QuotesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
   end
 
-  test "index lists top quotes by score" do
-    get quotes_url
-    assert_response :success
-    assert_select ".quote_box", 4
-    assert_select ".quote_box:first-child", /Wisdom/
-  end
-
   test "legacy fortune URLs redirect" do
     get "/fortune/show/wisdom_is_rarely_found_on_the_best_seller_list"
     assert_redirected_to "/quotes/wisdom_is_rarely_found_on_the_best_seller_list"
@@ -97,6 +90,8 @@ class QuotesControllerTest < ActionDispatch::IntegrationTest
     get "/fortune/rand"
     assert_redirected_to "/quotes/random"
     get "/fortune"
+    assert_redirected_to "/"
+    get "/fortune/list"
     assert_redirected_to "/"
   end
 end

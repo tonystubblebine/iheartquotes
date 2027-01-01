@@ -3,6 +3,7 @@ User-agent: *
 Disallow: /quotes/random
 Disallow: /fortune/
 Disallow: /api/*/random
+Disallow: /search
 Disallow: /*?tag=
 
 Sitemap: https://iheartquotes.com/sitemap.xml

@@ -65,17 +65,21 @@ class SeoTest < ActionDispatch::IntegrationTest
     assert_select "meta[name=robots][content='noindex, follow']"
   end
 
-  test "later pages of lists are noindex" do
-    get quotes_url(page: 2)
+  test "later pages of a category are noindex" do
+    get tag_url("fortune", page: 2)
     assert_select "meta[name=robots][content='noindex, follow']"
-    get quotes_url
-    assert_select "meta[name=robots][content='index, follow']"
+  end
+
+  test "search results are noindex" do
+    get search_url(q: "wisdom")
+    assert_select "meta[name=robots][content='noindex, follow']"
   end
 
   test "robots.txt points at the sitemap and blocks redirect-only paths" do
     body = File.read(Rails.root.join("public/robots.txt"))
     assert_includes body, "Sitemap: https://iheartquotes.com/sitemap.xml"
     assert_includes body, "Disallow: /quotes/random"
+    assert_includes body, "Disallow: /search"
   end
 end
 
@@ -117,7 +121,6 @@ class SitemapsTest < ActionDispatch::IntegrationTest
     get "/sitemaps/pages/1.xml"
     locs = Nokogiri::XML(response.body).remove_namespaces!.xpath("//url/loc").map(&:text)
     assert_includes locs, "http://www.example.com/"
-    assert_includes locs, "http://www.example.com/quotes"
     assert_includes locs, "http://www.example.com/api"
   end
 

@@ -10,10 +10,11 @@ Rails.application.routes.draw do
 
   # Quotes
   get "quotes/random(/:tag)", to: "quotes#random", as: :random_quote
-  resources :quotes, only: [ :index, :show ], param: :slug do
+  resources :quotes, only: :show, param: :slug do
     resources :hearts, only: :create
   end
-  resources :tags, only: [ :index, :show ], param: :name
+  resources :tags, only: :show, param: :name
+  get "search", to: "search#index"
 
   # Public API: /api/1.0/random and friends. The version segment is accepted
   # but ignored, so existing /api/v1/random URLs keep working.
@@ -22,7 +23,7 @@ Rails.application.routes.draw do
 
   # Links from the original site, from when quotes were called fortunes.
   get "fortune", to: redirect("/")
-  get "fortune/list", to: redirect("/quotes")
+  get "fortune/list", to: redirect("/")
   get "fortune/rand(/:tag)", to: redirect { |params, _| "/quotes/random#{"/#{params[:tag]}" if params[:tag]}" }
   get "fortune/show/:name", to: redirect("/quotes/%{name}")
 end

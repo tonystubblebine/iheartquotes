@@ -36,7 +36,7 @@ class SitemapsController < ApplicationController
   end
 
   def static_pages
-    [ root_url, quotes_url, tags_url, api_docs_url ].map { |url| [ url, nil ] }
+    [ root_url, api_docs_url ].map { |url| [ url, nil ] }
   end
 
   def files(kind, count)

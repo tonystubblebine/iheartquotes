@@ -13,6 +13,17 @@ class Tag < ApplicationRecord
     end
   end
 
+  # "Bernard of Clairvaux" -> "bernard_of_clairvaux": the category name for an author or topic.
+  def self.slugify(name)
+    I18n.transliterate(name.to_s).downcase.gsub(/[^a-z0-9]+/, "_").squeeze("_").delete_prefix("_").delete_suffix("_").first(100)
+  end
+
+  # The category whose name is exactly this text (ignoring case, punctuation and accents), if any.
+  def self.exact(text)
+    slug = slugify(text)
+    slug.present? ? find_by(name: slug) : nil
+  end
+
   # Splits `foo "bar baz", qux` into ["foo", "bar baz", "qux"].
   def self.parse(list)
     list = list.to_s.dup

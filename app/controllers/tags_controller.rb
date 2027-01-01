@@ -1,10 +1,4 @@
 class TagsController < ApplicationController
-  def index
-    @tags = Tag.popular(300)
-    @page_title = "Quote categories"
-    @page_description = "Browse quotes by author and topic."
-  end
-
   def show
     @tag = Tag.find_by!(name: params[:name])
     @quotes = @tag.quotes.top.paginate(page: params[:page])
