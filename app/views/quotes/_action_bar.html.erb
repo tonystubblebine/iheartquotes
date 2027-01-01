@@ -1,4 +1,5 @@
-<%# The permalink's action bar: hearts | all <category> | next <category> | random %>
+<%# The action bar inside the quote box: hearts | all <category> | next <category> | random.
+    On the home page "random" is any quote, and a permalink link is added. %>
 <% tag = Tag.find_by(name: source) || Tag.find_by(name: quote.source) %>
 <% label = tag&.display_name || source %>
 <% next_quote = quote.next_in(source) %>
@@ -10,5 +11,8 @@
   <% if next_quote %>
     <li><%= link_to "next #{label}", quote_path(next_quote, tag: source) %></li>
   <% end %>
-  <li><%= link_to "random", random_quote_path(tag: source) %></li>
+  <li><%= link_to "random", local_assigns[:home] ? random_quote_path : random_quote_path(tag: source) %></li>
+  <% if local_assigns[:home] %>
+    <li><%= link_to "permalink", quote_path(quote) %></li>
+  <% end %>
 </ul>

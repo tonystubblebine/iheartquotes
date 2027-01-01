@@ -1,5 +1,5 @@
 <% if @quote %>
-  <%= render "quotes/featured", quote: @quote %>
+  <%= render "quotes/featured", quote: @quote, source: @quote.source, home: true %>
 <% else %>
   <p>No quotes yet.</p>
 <% end %>

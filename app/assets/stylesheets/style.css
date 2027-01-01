@@ -138,24 +138,11 @@ pre code { background: none; padding: 0; }
 @media (max-width: 30rem) {
   .featured .quote-card { padding: 1.25rem 1.25rem 1.1rem 1.25rem; }
 }
-.quote-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem; }
-.quote-actions form { margin: 0; }
-.permalink { color: var(--muted); font-size: 0.875rem; }
 
 /* Buttons and pills */
-.button, .heart-button, .pills a, .pagination a, .pagination span, .pagination em {
+.pills a, .pagination a, .pagination span, .pagination em {
   font: 500 0.875rem/1 var(--sans);
 }
-.button {
-  display: inline-block; padding: 0.7rem 1.25rem; border-radius: 99px;
-  background: var(--button-bg); color: var(--button-text); text-decoration: none;
-}
-.button:hover { opacity: 0.85; }
-.heart-button {
-  padding: 0.7rem 1.1rem; border-radius: 99px; cursor: pointer;
-  background: transparent; color: var(--text); border: 1px solid var(--muted);
-}
-.heart-button:hover { border-color: var(--accent); color: var(--accent); }
 
 .pills { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0; margin: 0 0 1rem; list-style: none; }
 .pills a {
@@ -183,12 +170,12 @@ pre code { background: none; padding: 0; }
 /* The permalink's action bar: hearts | all <category> | next <category> | random */
 .action-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0; list-style: none; margin: 1.5rem 0 0; padding: 0.9rem 0 0; border-top: 1px solid color-mix(in srgb, var(--text) 14%, transparent); font-size: 0.9375rem; }
 .action-bar li { display: flex; align-items: center; }
-.action-bar li + li::before { content: "|"; color: var(--muted); opacity: 0.5; margin: 0 0.75rem; }
+.action-bar li:not(:last-child)::after { content: "|"; color: var(--muted); opacity: 0.5; margin: 0 0.75rem; }
 .action-bar form { margin: 0; }
 @media (max-width: 30rem) {
   /* A wrapped line would start with a stray "|", so use spacing instead. */
   .action-bar { gap: 0.4rem 1.1rem; }
-  .action-bar li + li::before { display: none; }
+  .action-bar li::after { display: none; }
 }
 .action-bar a { color: var(--text); }
 .heart-link { font: inherit; color: var(--text); background: none; border: 0; padding: 0; cursor: pointer; }

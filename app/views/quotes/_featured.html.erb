@@ -5,10 +5,7 @@
       <%= citation_link quote %>
     </blockquote>
 
-    <%# On a permalink the action bar lives inside the box. %>
-    <% if local_assigns[:action_bar] %>
-      <%= render "quotes/action_bar", quote: quote, source: source %>
-    <% end %>
+    <%= render "quotes/action_bar", quote: quote, source: source, home: local_assigns[:home] %>
   </div>
 
   <% if quote.attributed? %>
@@ -16,15 +13,5 @@
       Credit <%= external_link(quote.attribution_name.presence || quote.attribution_url, quote.attribution_url) %>,
       <%= link_to "CC Attribution-ShareAlike 4.0", SeoHelper::CC_LICENSE_URL, rel: "license noopener" %>
     </p>
-  <% end %>
-
-  <% unless local_assigns[:action_bar] %>
-    <div class="quote-actions">
-      <%= link_to "Random quote", random_quote_path, class: "button" %>
-      <%= button_to "\u2665 #{quote.score}", quote_hearts_path(quote), class: "heart-button", title: "I heart this", form_class: "heart-form" %>
-      <%= link_to "Permalink", quote_path(quote), class: "permalink" %>
-    </div>
-
-    <%= render "quotes/tags", quote: quote %>
   <% end %>
 </article>

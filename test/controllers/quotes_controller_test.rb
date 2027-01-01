@@ -106,7 +106,7 @@ class QuotesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".license-note a[href=?]", "https://creativecommons.org/licenses/by-sa/4.0/", "CC Attribution-ShareAlike 4.0"
   end
 
-  test "the permalink's action bar is hearts, all, next and random, and has no Random quote button" do
+  test "the action bar is hearts, all, next and random, with no Random quote button or category pill" do
     first, second = [ quotes(:wisdom), quotes(:long) ].sort_by(&:id)
     get quote_url(first, tag: "fortune")
     assert_select "a.button", 0
@@ -122,8 +122,16 @@ class QuotesControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "\u2665 #{second.score}", "all fortune", "random" ], css_select(".action-bar li").map { |li| li.text.squish }, "no next link at the end"
   end
 
-  test "the home page keeps its Random quote button" do
+  test "the home page's quote box has the same action bar, plus a permalink, and any-quote random" do
     get root_url
-    assert_select "a.button", "Random quote"
+    assert_select "a.button", 0
+    assert_select ".tags", 0
+    assert_select ".featured .quote-card .action-bar", 1
+    items = css_select(".action-bar li").map { |li| li.text.squish }
+    assert_match(/\A\u2665 \d+\z/, items.first)
+    assert_equal "random", items.find { |i| i == "random" }
+    assert_equal "permalink", items.last
+    assert_select ".action-bar a[href=?]", random_quote_path, "random"
+    assert_select ".action-bar a[href^='/quotes/']", /permalink/
   end
 end
