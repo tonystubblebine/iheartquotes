@@ -3,8 +3,9 @@
     <%= format_quote quote.body %>
   </blockquote>
   <div class="meta">
+    <%# Say whose quote it is, except on that category's own page, where it would repeat the heading. %>
     <% label = quote.author.presence || Tag.new(name: quote.source.to_s).display_name %>
-    <% if quote.source.present? %><%= link_to label, tag_path(quote.source) %><% end %>
+    <% if quote.source.present? && quote.source != local_assigns[:page_tag] %><%= link_to label, tag_path(quote.source) %><% end %>
     <%= link_to "Permalink", quote_path(quote) %>
     <% if quote.score > 0 %><span>&hearts; <%= quote.score %></span><% end %>
   </div>

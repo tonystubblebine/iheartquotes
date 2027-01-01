@@ -17,6 +17,6 @@
 
 <div class="list">
   <%= will_paginate @quotes %>
-  <%= render partial: "quotes/quote_in_list", collection: @quotes, as: :quote %>
+  <%= render partial: "quotes/quote_in_list", collection: @quotes, as: :quote, locals: { page_tag: @tag.name } %>
   <%= will_paginate @quotes %>
 </div>
