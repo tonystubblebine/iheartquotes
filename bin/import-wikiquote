@@ -39,7 +39,7 @@ if $production; then
   fi
   # Runs on its own short-lived 1 GB machine (same image and secrets as the app), so the
   # website's machine is never at risk. The machine deletes itself when the import ends.
-  image=$(fly image show -a iheartquotes | awk -F '│' 'NR==3 { gsub(/ /, "", $3); gsub(/ /, "", $4); gsub(/ /, "", $5); print $3 "/" $4 ":" $5 }')
+  image=$(fly image show -a iheartquotes | awk -F '│' 'NR==3 { gsub(/ /, "", $2); gsub(/ /, "", $3); gsub(/ /, "", $4); print $2 "/" $3 ":" $4 }')
   [ -n "$image" ] || { echo "could not find the app's image" >&2; exit 1; }
   fly machine run "$image" ./bin/rails wikiquote:import -a iheartquotes --name wikiquote-import --region sjc \
     --vm-size shared-cpu-2x --vm-memory 1024 --restart no --rm --detach \
