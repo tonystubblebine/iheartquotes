@@ -10,7 +10,9 @@ class Quote < ApplicationRecord
   validates :body, presence: true
   validates :slug, presence: true, uniqueness: true
   validates :citation_title, length: { maximum: 500 }
-  validate :citation_url_is_web_address
+  validates :attribution_name, length: { maximum: 500 }
+  validate { web_address_only(:citation_url) }
+  validate { web_address_only(:attribution_url) }
   validates :text_key, uniqueness: { message: "matches a quote that already exists" }, allow_nil: true
 
   # How many nearest neighbors to fetch before collapsing duplicate copies.
@@ -32,6 +34,16 @@ class Quote < ApplicationRecord
     # that differ only in punctuation, spacing or case compare equal.
     def normalize(text)
       text.to_s.downcase.gsub(/[^[:alnum:]]/, "")
+    end
+
+    # ["Quote text", "Author"] when the last lines start with "--", else [text, nil].
+    def split_attribution(text)
+      lines = text.to_s.lines
+      index = lines.rindex { |line| line.match?(/\A\s*(-{1,3}|\u2014)\s*\S/) }
+      return [ text.to_s, nil ] if index.nil? || index.zero?
+
+      attribution = lines[index..].join.sub(/\A\s*(-{1,3}|\u2014)\s*/, "").squish
+      [ lines[0...index].join.strip, attribution ]
     end
 
     def text_key(text)
@@ -83,10 +95,15 @@ class Quote < ApplicationRecord
       done
     end
 
+    # A URL name from the first line of the text: lowercase words joined by underscores,
+    # cut at a word boundary to about 100 characters.
     def make_slug(text)
-      text.to_s[/\w.*$/m].to_s.lines.first.to_s
+      slug = text.to_s[/\w.*$/m].to_s.lines.first.to_s
         .gsub(/\s+/, "_").gsub(/[^a-z0-9_]/i, "").gsub(/__+/, "_").delete_suffix("_").downcase
-        .first(200)
+      return slug if slug.length <= 100
+
+      cut = slug.first(100)
+      (cut.include?("_") ? cut.sub(/_[^_]*\z/, "") : cut)
     end
   end
 
@@ -134,7 +151,12 @@ class Quote < ApplicationRecord
 
   def as_api_json(permalink)
     { quote: body.strip, source: source, tags: tag_names, link: permalink,
-      citation_title: citation_title, citation_url: citation_url }
+      citation_title: citation_title, citation_url: citation_url,
+      attribution_name: attribution_name, attribution_url: attribution_url }
+  end
+
+  def attributed?
+    attribution_name.present? || attribution_url.present?
   end
 
   def cited?
@@ -143,16 +165,16 @@ class Quote < ApplicationRecord
 
   private
 
-  # Citation links are shown to visitors, so only plain http(s) addresses are allowed
-  # (never javascript: and the like).
-  def citation_url_is_web_address
-    return if citation_url.blank?
+  # Links shown to visitors must be plain http(s) addresses (never javascript: and the like).
+  def web_address_only(attribute)
+    value = self[attribute]
+    return if value.blank?
 
-    uri = URI.parse(citation_url)
-    valid = uri.is_a?(URI::HTTP) && uri.host.present? && citation_url.length <= 2000
-    errors.add(:citation_url, "must be an http or https address") unless valid
+    uri = URI.parse(value)
+    valid = uri.is_a?(URI::HTTP) && uri.host.present? && value.length <= 2000
+    errors.add(attribute, "must be an http or https address") unless valid
   rescue URI::InvalidURIError
-    errors.add(:citation_url, "must be an http or https address")
+    errors.add(attribute, "must be an http or https address")
   end
 
   def set_counts

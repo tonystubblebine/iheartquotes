@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Imports quotes from Wikiquote's database dump (CC BY-SA), crediting the
+# Wikiquote page each one came from.
+#
+#   bin/import-wikiquote --dry-run                 # count what would be imported (local database)
+#   bin/import-wikiquote                           # import into the local database
+#   bin/import-wikiquote --file dump.xml.bz2       # use a dump you already downloaded
+#   bin/import-wikiquote --production              # start the import on Fly (own temporary machine)
+#   bin/import-wikiquote --production --dry-run    # ...counting only
+#   bin/import-wikiquote --production --status     # show its progress
+#   bin/import-wikiquote --limit 1000              # stop after 1000 quotes (to try it out)
+#
+# The dump (about 220 MB) is downloaded from dumps.wikimedia.org each time unless
+# you pass --file. Quotes already on the site are skipped, so it is safe to re-run.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+production=false; status=false; dry=""; file=""; limit=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --production) production=true ;;
+    --status) status=true ;;
+    --dry-run) dry=1 ;;
+    --file) file="${2:?--file needs a path}"; shift ;;
+    --limit) limit="${2:?--limit needs a number}"; shift ;;
+    -h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "unknown option: $1 (see --help)" >&2; exit 1 ;;
+  esac
+  shift
+done
+
+if $production; then
+  command -v fly >/dev/null || { echo "install flyctl first (https://fly.io/docs/flyctl/install/)" >&2; exit 1; }
+  [ -z "$file" ] || { echo "--file only works locally" >&2; exit 1; }
+  if $status; then
+    fly machine list -a iheartquotes 2>&1 | grep -E "wikiquote-import|NAME" || echo "(no import machine is running)"
+    fly logs -a iheartquotes --no-tail 2>&1 | grep -E "Already|Pass|imported|Imported|Would import|Skipped|done|rror" | tail -15
+    exit 0
+  fi
+  # Runs on its own short-lived 1 GB machine (same image and secrets as the app), so the
+  # website's machine is never at risk. The machine deletes itself when the import ends.
+  image=$(fly image show -a iheartquotes | awk -F '│' 'NR==3 { gsub(/ /, "", $3); gsub(/ /, "", $4); gsub(/ /, "", $5); print $3 "/" $4 ":" $5 }')
+  [ -n "$image" ] || { echo "could not find the app's image" >&2; exit 1; }
+  fly machine run "$image" ./bin/rails wikiquote:import -a iheartquotes --name wikiquote-import --region sjc \
+    --vm-size shared-cpu-2x --vm-memory 1024 --restart no --rm --detach \
+    -e "DRY_RUN=${dry:-0}" ${limit:+-e "LIMIT=$limit"}
+  echo "Started. Follow it with: bin/import-wikiquote --production --status"
+  exit 0
+fi
+
+$status && { echo "--status is for --production" >&2; exit 1; }
+[ -z "$dry" ] || export DRY_RUN=1
+[ -z "$file" ] || export FILE="$file"
+[ -z "$limit" ] || export LIMIT="$limit"
+exec bin/rails wikiquote:import

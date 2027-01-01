@@ -4,10 +4,13 @@ class Tag < ApplicationRecord
 
   validates :name, presence: true, uniqueness: true
 
-  # Most-used tags, alphabetized by display name.
+  # Most-used tags, alphabetized by display name. Counting every tagging is
+  # expensive on a big collection, so the answer is kept for an hour.
   def self.popular(limit = 100)
-    joins(:taggings).group(:id).order(Arel.sql("COUNT(taggings.id) DESC"), :id)
-      .limit(limit).to_a.sort_by(&:display_name)
+    Rails.cache.fetch([ "tags/popular", limit ], expires_in: 1.hour) do
+      joins(:taggings).group(:id).order(Arel.sql("COUNT(taggings.id) DESC"), :id)
+        .limit(limit).to_a.sort_by(&:display_name)
+    end
   end
 
   # Splits `foo "bar baz", qux` into ["foo", "bar baz", "qux"].

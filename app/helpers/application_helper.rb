@@ -31,8 +31,14 @@ module ApplicationHelper
     return unless quote.cited?
 
     label = quote.citation_title.presence || URI.parse(quote.citation_url).host
-    inner = quote.citation_url.present? ? link_to(label, quote.citation_url, rel: "noopener") : label
-    tag.p(safe_join([ "From ", inner ]), class: "citation")
+    tag.p(safe_join([ "From ", external_link(label, quote.citation_url) ]), class: "citation")
+  end
+
+  # A link to another site, only ever to an http(s) address; otherwise just the label.
+  def external_link(label, url, **options)
+    return label unless url.to_s.match?(%r{\Ahttps?://}i)
+
+    link_to label, url, rel: "noopener", **options
   end
 
   # Quote text as paragraphs, with a trailing "-- Author" line set apart.
@@ -46,11 +52,6 @@ module ApplicationHelper
 
   # ["Quote text", "Author"] when the last lines start with "--", else [text, nil].
   def split_attribution(text)
-    lines = text.lines
-    index = lines.rindex { |line| line.match?(/\A\s*(-{1,3}|\u2014)\s*\S/) }
-    return [ text, nil ] if index.nil? || index.zero?
-
-    attribution = lines[index..].join.sub(/\A\s*(-{1,3}|\u2014)\s*/, "").squish
-    [ lines[0...index].join.strip, attribution ]
+    Quote.split_attribution(text)
   end
 end

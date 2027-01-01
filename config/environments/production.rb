@@ -25,6 +25,9 @@ Rails.application.configure do
   # The one hostname the site lives at; other hostnames redirect to it.
   config.x.canonical_host = "iheartquotes.com"
 
+  # A small in-process cache (one machine), for expensive but slow-changing queries.
+  config.cache_store = :memory_store, { size: 32.megabytes }
+
   config.assume_ssl = true
 
   # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.

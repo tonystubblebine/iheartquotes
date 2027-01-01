@@ -51,6 +51,19 @@ It is safe to re-run as the sheet grows: new quotes are added, existing ones get
 duplicates are skipped. New quotes are tagged `coachtony` (`--source NAME` to change that), and are embedded
 automatically when `VOYAGE_API_KEY` is set.
 
+## Importing from Wikiquote
+
+`bin/import-wikiquote` imports quotes from [Wikiquote's database dump](https://dumps.wikimedia.org/enwikiquote/latest/)
+(about 757,000 quotes). Each quote's category is its author where that can be worked out (from the person's own page, or
+from a link or name in the quote's source line), otherwise the page it came from. A source line becomes the citation
+(`citation_title`, and `citation_url` when it contains a link), and `attribution_name`/`attribution_url` credit the Wikiquote
+page. Permalink pages show that credit and a CC BY-SA 4.0 licence note, as the licence requires. Quotes already on the site
+are skipped, so it is safe to re-run.
+
+    bin/import-wikiquote --dry-run               # count first
+    bin/import-wikiquote                         # local database
+    bin/import-wikiquote --production            # on Fly, in the background; --production --status for progress
+
 ## URLs
 
 | | |

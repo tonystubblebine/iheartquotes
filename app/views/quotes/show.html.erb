@@ -1,6 +1,14 @@
 <%= render "quotes/featured", quote: @quote, permalink: false %>
 <%= render "quotes/navigation", quote: @quote, source: @source %>
 
+<% if @quote.attributed? %>
+  <p class="license-note">
+    Text credit:
+    <%= external_link(@quote.attribution_name.presence || @quote.attribution_url, @quote.attribution_url) %>,
+    available under the <%= link_to "Creative Commons Attribution-ShareAlike 4.0 License", "https://creativecommons.org/licenses/by-sa/4.0/", rel: "license noopener" %>.
+  </p>
+<% end %>
+
 <% if @similar.any? %>
   <h2 class="section-title">More like this</h2>
   <div class="list similar">

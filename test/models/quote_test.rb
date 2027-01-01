@@ -89,4 +89,13 @@ class QuoteTest < ActiveSupport::TestCase
     assert_equal "A post", json[:citation_title]
     assert_equal "https://medium.com/p/abc", json[:citation_url]
   end
+
+  test "slugs are cut at a word boundary to about 100 characters" do
+    long = "word " * 60
+    slug = Quote.make_slug(long)
+    assert_operator slug.length, :<=, 100
+    assert_match(/\Aword(_word)+\z/, slug)
+    assert_equal "hello_world", Quote.make_slug("Hello,   World!")
+    assert_equal "a" * 100, Quote.make_slug("a" * 300), "a single long word is cut at 100"
+  end
 end

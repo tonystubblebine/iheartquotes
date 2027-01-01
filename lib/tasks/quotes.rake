@@ -70,3 +70,24 @@ namespace :quotes do
     end
   end
 end
+
+namespace :wikiquote do
+  desc "Import quotes from Wikiquote's dump (FILE=path or download; DRY_RUN=1 to only count; LIMIT=n)"
+  task import: :environment do
+    ActiveRecord::Base.logger = nil
+    file = ENV["FILE"].presence
+    unless file
+      file = Rails.root.join("tmp/wikiquote-dump.xml.bz2").to_s
+      Wikiquote::Dump.download(file) unless File.exist?(file) && ENV["REUSE"] == "1"
+    end
+
+    dry = ENV["DRY_RUN"] == "1"
+    started = Time.now
+    stats = Wikiquote::Importer.new(file, dry_run: dry, limit: ENV["LIMIT"]&.to_i).call
+    puts "#{dry ? 'Would import' : 'Imported'} #{stats.imported} quotes (#{stats.by_person_page} from person pages, " \
+         "#{stats.with_citation} with a source line) and #{stats.tags_created} new categories in #{(Time.now - started).round}s."
+    puts "Skipped: #{stats.already_here} already on the site, #{stats.duplicates} duplicates, #{stats.rejected} failed the quality filters " \
+         "(of #{stats.candidates} candidates on #{stats.pages} pages)."
+    puts "New quotes have no embeddings yet: run quotes:embed when ready." unless dry
+  end
+end
