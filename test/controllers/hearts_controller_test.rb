@@ -10,12 +10,13 @@ class HeartsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to quote_path(quote)
   end
 
-  test "the thank-you is a floating dialog, not a paragraph that pushes the page down" do
+  test "the thank-you is a small bar with an x, positioned over the empty space, not a paragraph that pushes the page" do
     post quote_hearts_url(quotes(:dune))
     follow_redirect!
-    assert_select "dialog.thanks[open]", /Thanks for the love!/
-    assert_select "dialog.thanks form[method=dialog] button", "Close"
-    assert_select "main p.notice", 0
-    assert_select "main dialog", 0, "the dialog is outside the page flow"
+    assert_select "main > dialog.thanks[open]", /Thanks for the love!/
+    assert_select "dialog.thanks form[method=dialog] button[aria-label=Dismiss]", "\u00D7"
+    assert_select "p.notice", 0
+    # It comes before the content in the markup but is absolutely positioned, so the quote box stays put.
+    assert_select "main > dialog.thanks ~ article.featured"
   end
 end

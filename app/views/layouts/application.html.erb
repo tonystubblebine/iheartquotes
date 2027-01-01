@@ -48,18 +48,16 @@
     </div>
   </header>
 
-  <%# A message such as "Thanks for the love!" floats over the page, so nothing shifts. It closes
-      itself after a few seconds (CSS only) or with its button (a native dialog form). %>
-  <% if notice %>
-    <dialog class="thanks" open role="status" aria-live="polite">
-      <form method="dialog">
-        <p><span class="heart">&hearts;</span> <%= notice %></p>
-        <button type="submit">Close</button>
-      </form>
-    </dialog>
-  <% end %>
-
   <main class="wrap">
+    <%# A message such as "Thanks for the love!" sits in the empty space above the page's content
+        (absolutely positioned: nothing moves, nothing is covered). It fades out by itself after a
+        few seconds (CSS only) and has an x (a native dialog form) to dismiss it sooner. %>
+    <% if notice %>
+      <dialog class="thanks" open role="status" aria-live="polite">
+        <p><span class="heart">&hearts;</span> <%= notice %></p>
+        <form method="dialog"><button type="submit" aria-label="Dismiss">&times;</button></form>
+      </dialog>
+    <% end %>
     <%= yield %>
   </main>
 
