@@ -48,8 +48,18 @@
     </div>
   </header>
 
+  <%# A message such as "Thanks for the love!" floats over the page, so nothing shifts. It closes
+      itself after a few seconds (CSS only) or with its button (a native dialog form). %>
+  <% if notice %>
+    <dialog class="thanks" open role="status" aria-live="polite">
+      <form method="dialog">
+        <p><span class="heart">&hearts;</span> <%= notice %></p>
+        <button type="submit">Close</button>
+      </form>
+    </dialog>
+  <% end %>
+
   <main class="wrap">
-    <% if notice %><p class="notice"><%= notice %></p><% end %>
     <%= yield %>
   </main>
 

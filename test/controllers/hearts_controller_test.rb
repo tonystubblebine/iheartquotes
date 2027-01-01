@@ -9,4 +9,13 @@ class HeartsControllerTest < ActionDispatch::IntegrationTest
     end
     assert_redirected_to quote_path(quote)
   end
+
+  test "the thank-you is a floating dialog, not a paragraph that pushes the page down" do
+    post quote_hearts_url(quotes(:dune))
+    follow_redirect!
+    assert_select "dialog.thanks[open]", /Thanks for the love!/
+    assert_select "dialog.thanks form[method=dialog] button", "Close"
+    assert_select "main p.notice", 0
+    assert_select "main dialog", 0, "the dialog is outside the page flow"
+  end
 end
