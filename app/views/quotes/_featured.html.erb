@@ -4,6 +4,13 @@
     <%= citation_link quote %>
   </blockquote>
 
+  <% if quote.attributed? %>
+    <p class="license-note">
+      Credit <%= external_link(quote.attribution_name.presence || quote.attribution_url, quote.attribution_url) %>,
+      <%= link_to "CC Attribution-ShareAlike 4.0", SeoHelper::CC_LICENSE_URL, rel: "license noopener" %>
+    </p>
+  <% end %>
+
   <div class="quote-actions">
     <%= link_to "Random quote", random_quote_path, class: "button" %>
     <%= button_to "♥ #{quote.score}", quote_hearts_path(quote), class: "heart-button", title: "I heart this", form_class: "heart-form" %>

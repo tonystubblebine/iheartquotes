@@ -94,4 +94,15 @@ class QuotesControllerTest < ActionDispatch::IntegrationTest
     get "/fortune/list"
     assert_redirected_to "/"
   end
+
+  test "a quote credited to Wikiquote shows a small credit line under the quote card" do
+    get quote_url(quotes(:wisdom))
+    assert_select ".license-note", 0
+
+    quotes(:wisdom).update!(attribution_name: "Wikiquote: Some Author", attribution_url: "https://en.wikiquote.org/wiki/Some_Author")
+    get quote_url(quotes(:wisdom))
+    assert_select ".featured .quote-text + .license-note", /\ACredit\s+Wikiquote: Some Author,\s+CC Attribution-ShareAlike 4\.0\s*\z/
+    assert_select ".license-note a[href=?][rel=noopener]", "https://en.wikiquote.org/wiki/Some_Author", "Wikiquote: Some Author"
+    assert_select ".license-note a[href=?]", "https://creativecommons.org/licenses/by-sa/4.0/", "CC Attribution-ShareAlike 4.0"
+  end
 end

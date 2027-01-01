@@ -155,7 +155,8 @@ pre code { background: none; padding: 0; }
 .search-note strong { color: var(--text); font-weight: 500; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .tag-intro { margin: -0.75rem 0 1.25rem; color: var(--muted); }
-.license-note { margin-top: 2rem; font-size: 0.8125rem; line-height: 1.5; color: var(--muted); }
+/* Credit line right under the quote card, right-aligned. */
+.license-note { margin: -1.15rem 0 1.5rem; text-align: right; font: 400 0.6875rem/1.4 var(--sans); color: var(--muted); }
 .license-note a { color: inherit; }
 
 .navigation_bar { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; }
