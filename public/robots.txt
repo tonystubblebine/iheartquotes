@@ -4,6 +4,7 @@ Disallow: /quotes/random
 Disallow: /fortune/
 Disallow: /api/*/random
 Disallow: /search
+Disallow: /mcp
 Disallow: /*?tag=
 
 Sitemap: https://iheartquotes.com/sitemap.xml

@@ -21,6 +21,13 @@ Rails.application.routes.draw do
   get "api", to: "api#index", as: :api_docs
   get "api/:version/random(.:format)", to: "api#random", as: :api_random, constraints: { version: /[^\/]+/ }
 
+  # The MCP server for AI assistants (POST only).
+  post "mcp", to: "mcp#create"
+  match "mcp", to: "mcp#preflight", via: :options
+  match "mcp", to: "mcp#unsupported", via: [ :get, :delete ]
+
+  get "terms", to: "pages#terms"
+
   # Links from the original site, from when quotes were called fortunes.
   get "fortune", to: redirect("/")
   get "fortune/list", to: redirect("/")

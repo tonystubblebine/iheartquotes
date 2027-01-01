@@ -1,23 +1,63 @@
 <h1>API</h1>
 
-<h2>Introduction</h2>
+<p>Two free ways to use the collection from your own code or assistant. No account, no key. Please read the <%= link_to "terms", terms_path %>: keep the credit and link that come with each quote, and remember that quotes are not checked for accuracy.</p>
+<ul>
+  <li><a href="#mcp">The MCP server</a>: for AI assistants. Search, browse and get quotes with their sources.</li>
+  <li><a href="#random">The random quote API</a>: a URL that returns a random quote as text, JSON, JavaScript or an embeddable widget.</li>
+</ul>
+
+<h2 id="mcp">MCP server</h2>
+<p>An <a href="https://modelcontextprotocol.io" rel="noopener">MCP</a> server lets an AI assistant look quotes up instead of recalling them from memory. Every quote comes with its source as given, a link, and the Wikiquote credit and license where the text comes from Wikiquote. If nothing matches, the tools say so.</p>
+<p>The address: <code><%= mcp_url %></code> (streamable HTTP, no key).</p>
+
+<h3>Add it to your assistant</h3>
+<p><strong>Claude Code:</strong></p>
+<pre><code>claude mcp add --transport http iheartquotes <%= mcp_url %></code></pre>
+<p><strong>Claude, ChatGPT and other apps with custom connectors:</strong> add a remote MCP server in the app&rsquo;s settings and paste the address above.</p>
+<p><strong>Clients configured with a JSON file</strong> (Cursor, VS Code and others; the file name and exact keys vary by client):</p>
+<pre><code><%= %({\n  "mcpServers": {\n    "iheartquotes": { "url": "#{mcp_url}" }\n  }\n}) %></code></pre>
+<p><strong>Try it with curl:</strong></p>
+<pre><code><%= %(curl -s #{mcp_url} \\\n  -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \\\n  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_quotes","arguments":{"phrase":"mind-killer"}}}') %></code></pre>
+
+<h3>Tools</h3>
+<p><code>search_quotes</code> <em>phrase, limit</em>: quotes containing these words in this order (exact words, no stemming), best loved first.</p>
+<p><code>find_quotes_by_meaning</code> <em>text, limit</em>: quotes closest in meaning to a short description, such as &ldquo;starting over after failure&rdquo;. Limited (see below).</p>
+<p><code>get_quote</code> <em>id</em>: one quote by its id, the last part of its address (<code>/quotes/<strong>fear_is_the_mind_killer</strong></code>).</p>
+<p><code>random_quote</code> <em>category</em>: a random quote, optionally from one category or author.</p>
+<p><code>quotes_by_category</code> <em>category, limit, offset</em>: the best-loved quotes in a category or by an author. Authors are categories.</p>
+<p><code>find_categories</code> <em>query</em>: categories and authors whose name matches some text, with quote counts. Use it to find the exact name to pass to the two tools above.</p>
+<p><code>related_quotes</code> <em>id, limit</em>: quotes closest in meaning to a quote in the collection.</p>
+<p><code>writing_prompt</code> <em>id</em>: a quote with a few prompts for writing about it. Without an id it picks a random quote.</p>
+
+<h3>Limits</h3>
+<ul>
+  <li>At most <%= Rails.configuration.x.embedding_limit_per_ip %> searches by meaning per day from one address, and <%= number_with_delimiter(EmbeddingUsage.limit) %> per day across everyone (UTC days). The text is turned into an embedding by an outside service, so send a short topic, never private text. When a limit is reached the tool says so and matches on words instead. Every other tool is unlimited by this cap.</li>
+  <li>At most 120 requests a minute from one address.</li>
+  <li>Up to 20 quotes per call.</li>
+</ul>
+
+<h3>Your responsibilities</h3>
+<p>Show the credit and link that come with a quote, and do not call a quote verified: we do not check quotes. Quotes credited to Wikiquote are under <%= link_to "CC BY-SA 4.0", SeoHelper::CC_LICENSE_URL, rel: "license noopener" %>. See the <%= link_to "terms", terms_path %> for bulk copying and model training.</p>
+
+<h2 id="random">Random quote API</h2>
+<h3>Introduction</h3>
 <p>iheartquotes provides an interface for easily pulling a random quote from its collection. Use it to put a dynamic quote on your web page or in your login script.</p>
 
-<h2>Examples</h2>
-<h3>Show a random fortune when you log in</h3>
+<h3>Examples</h3>
+<h4>Show a random fortune when you log in</h4>
 <p>Put this in your <code>.bash_profile</code> or other login startup script. It fetches a random quote, or times out quickly if you're offline.</p>
 <pre><code>alias fortune='curl --max-time 3 -s <%= api_random_url(version: "1.0") %>'
 alias myfortune='curl --max-time 3 -s "<%= api_random_url(version: "1.0", source: "joel_on_software+paul_graham+prog_style") %>"'
 myfortune</code></pre>
 
-<h3>Show a random quote on your website</h3>
+<h4>Show a random quote on your website</h4>
 <pre><code><%= %(<iframe width="230" height="165" frameborder="0" scrolling="no"\n  src="#{api_random_url(version: "1.0", format: "html", max_lines: 4, max_characters: 320, width: 225, height: 165)}">\n</iframe>) %></code></pre>
 
-<h2>Documentation</h2>
+<h3>Documentation</h3>
 <p>The API has a single method. Call this URI with any of the options below as query string parameters:</p>
 <p><code><%= api_random_url(version: "1.0") %></code></p>
 
-<h3>Standard options</h3>
+<h4>Standard options</h4>
 <p><strong>format</strong>: <code>text</code> (default), <code>html</code>, <code>json</code> or <code>js</code>. You can also use a file extension, e.g. <code>random.json</code>.</p>
 <p><strong>max_lines</strong>: maximum number of lines in the quote.</p>
 <p><strong>min_lines</strong>: minimum number of lines in the quote.</p>
@@ -25,14 +65,14 @@ myfortune</code></pre>
 <p><strong>min_characters</strong>: minimum number of characters in the quote.</p>
 <p><strong>source</strong>: pull quotes from one or more of the sources listed below. Separate multiple sources with a space or "+", e.g. <code>calvin+xfiles</code>.</p>
 
-<h3>Valid sources</h3>
+<h4>Valid sources</h4>
 <% @genres.keys.sort.each do |genre| %>
   <p>From <%= genre %>:
     <%= safe_join(@genres[genre].map { |source, _| link_to(source, tag_path(source)) }, " ") %>
   </p>
 <% end %>
 
-<h3>Formatting options</h3>
+<h4>Formatting options</h4>
 <p><strong>show_permalink</strong>: text format only. Set to <code>false</code> or <code>0</code> to leave out the permalink.</p>
 <p><strong>show_source</strong>: text format only. Set to <code>false</code> or <code>0</code> to leave out the source.</p>
 <p><strong>font_family</strong>, <strong>font_color</strong>, <strong>width</strong>, <strong>height</strong>: html format only. Style the widget.</p>

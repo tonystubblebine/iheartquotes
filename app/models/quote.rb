@@ -72,6 +72,24 @@ class Quote < ApplicationRecord
         .order(score: :desc, character_count: :asc, id: :asc).limit(limit)
     end
 
+    # Quotes containing any of the longer words in the text, best loved first. A rougher stand-in for
+    # search by meaning when we cannot afford an embedding.
+    def search_words(text, limit: 10)
+      words = text.to_s.downcase.scan(/[[:alpha:]]{5,}/).uniq.first(6)
+      return none if words.empty?
+
+      where("to_tsvector('simple', body) @@ to_tsquery('simple', ?)", words.join(" | "))
+        .order(score: :desc, id: :asc).limit(limit)
+    end
+
+    # Quotes closest in meaning to a query vector, one copy of each, nearest first.
+    def closest_to(vector, limit: 10)
+      candidates = nearest_neighbors(:embedding, vector, distance: "cosine").limit(SIMILAR_CANDIDATES).to_a
+      candidates.group_by(&:dedupe_key).values
+        .map { |copies| copies.min_by { |quote| [ -quote.score, quote.id ] } }
+        .first(limit)
+    end
+
     # A random quote, optionally narrowed by source tag(s) and size limits.
     def random(source: nil, max_lines: nil, min_lines: nil, max_characters: nil, min_characters: nil)
       scope = all

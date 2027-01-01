@@ -10,10 +10,18 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2027_01_02_000001) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_02_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
+
+  create_table "embedding_usages", force: :cascade do |t|
+    t.date "day", null: false
+    t.integer "count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["day"], name: "index_embedding_usages_on_day", unique: true
+  end
 
   create_table "hearts", force: :cascade do |t|
     t.bigint "quote_id", null: false

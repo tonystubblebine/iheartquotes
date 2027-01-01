@@ -1,0 +1,56 @@
+<h1>Terms of use and copyright</h1>
+<p>Last updated January 1, 2027. These terms cover this website, its <%= link_to "API and MCP server", api_docs_path %>, and everything you can read on them. By using any of them you agree to these terms.</p>
+
+<h2>What this is</h2>
+<p>I Heart Quotes is a free collection of quotes, fortunes, anecdotes and quips. Quotes come from several sources: a collection of fortune files, quotes from Medium stories, and quotes from <a href="https://en.wikiquote.org" rel="noopener">Wikiquote</a>. We show the source of a quote as it was given to us, where we have one.</p>
+
+<h2>No promise of accuracy</h2>
+<p>We do not check quotes, and we do not promise that a quote was said by the person it is credited to, that it is worded correctly, or that its source is right. Quotes are often misattributed. Before you publish or rely on a quote, check it yourself. The site, the API and the MCP server are provided &ldquo;as is&rdquo;, without warranties of any kind, and to the extent the law allows we are not liable for loss from using them.</p>
+
+<h2>Using the site, the API and the MCP server</h2>
+<ul>
+  <li>They are free and need no account or key.</li>
+  <li>Use them fairly. We limit requests per address and the MCP server&rsquo;s search by meaning per day, and we may block traffic that harms the service or its users.</li>
+  <li>Do not copy the collection in bulk, and do not use it to train or fine-tune a model, without asking us first. Showing quotes to people, including through an AI assistant answering a question, is fine.</li>
+  <li>Keep the credit and link that come with a quote when you show it (see below).</li>
+  <li>We may change or stop any of this at any time.</li>
+</ul>
+
+<h2>Credit and licenses</h2>
+<p>Quotes that come from Wikiquote are marked with a credit line and are available under the <%= link_to "Creative Commons Attribution-ShareAlike 4.0 license", SeoHelper::CC_LICENSE_URL, rel: "license noopener" %>. If you reuse them you must credit Wikiquote as shown, link to the license, say if you changed them, and share your version under the same license.</p>
+<p>The copyright in other quotes belongs to whoever holds it. Short quotations are normally used under fair use or similar rules, but that is your call and not something we can decide for you. The design and software of this site are ours; the words of each quote are not.</p>
+
+<h2 id="dmca">Copyright takedown notices</h2>
+<p>If you believe a quote on this site infringes your copyright, send us a notice and we will act on it quickly. This is how to do it under the U.S. Digital Millennium Copyright Act (17 U.S.C. &sect; 512(c)(3)). Your notice must include:</p>
+<ol>
+  <li>Your physical or electronic signature (a typed full name is fine).</li>
+  <li>A description of the copyrighted work you say was infringed.</li>
+  <li>The address (URL) of each page with the quote, so we can find it. For example <code>https://iheartquotes.com/quotes/&hellip;</code>.</li>
+  <li>Your name, postal address, telephone number and email address.</li>
+  <li>A statement that you believe in good faith that the use is not authorized by the copyright owner, its agent, or the law.</li>
+  <li>A statement, under penalty of perjury, that the information in the notice is accurate and that you are the copyright owner or authorized to act for the owner.</li>
+</ol>
+<p>
+  <% if @contact_email %>
+    Send it by email to <%= mail_to @contact_email %>, with &ldquo;Copyright notice&rdquo; in the subject.
+  <% else %>
+    Send it by email to the address given here (not set yet), with &ldquo;Copyright notice&rdquo; in the subject.
+  <% end %>
+  We usually remove the quote within a few days of a complete notice, and we may pass the notice on to whoever added the quote.
+</p>
+<p><strong>Counter-notice.</strong> If we remove a quote and you believe that was a mistake, you can send us a counter-notice with your signature, the address where the quote was, a statement under penalty of perjury that you believe in good faith it was removed by mistake, your name, address and telephone number, and a statement that you agree to the jurisdiction of the federal court for your address (or, outside the United States, any judicial district where we are) and will accept service from the person who sent the notice. We may restore the quote no sooner than 10 and no later than 14 business days after we send the counter-notice to the person who complained, unless they tell us they have started a court case.</p>
+<p><strong>Repeat infringers.</strong> We remove quotes and block contributors who are repeatedly found to infringe.</p>
+<p>Notice for a quote that comes from Wikiquote: we copy its text from Wikiquote, so also tell Wikiquote. Its pages are edited by volunteers and removals there do not happen automatically here.</p>
+<p>Sending a notice you know is false can make you liable for damages.</p>
+
+<h2>Privacy</h2>
+<ul>
+  <li>We do not ask you to sign up. When you heart a quote we store an anonymous session id and your IP address with it, to count each person once.</li>
+  <li>Our servers keep ordinary logs (address, page, time). We use Google Tag Manager for basic visitor statistics.</li>
+  <li>When an assistant uses the MCP server&rsquo;s search by meaning, the text it sends is passed to an embedding service (Voyage AI) so we can compare it with the quotes. We do not save that text, and we keep the answer for a day in memory, under a one-way hash of the text. Do not send personal or private text.</li>
+  <li>We do not sell personal information.</li>
+</ul>
+
+<h2>Changes and contact</h2>
+<p>We may update these terms; the date at the top says when they last changed. Using the site after a change means you accept it.
+  <% if @contact_email %>Questions and notices: <%= mail_to @contact_email %>.<% end %></p>

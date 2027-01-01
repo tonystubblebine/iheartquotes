@@ -27,6 +27,14 @@ module Iheartquotes
 
     config.x.similar_quotes = ENV.fetch("SIMILAR_QUOTES", "on") != "off"
 
+    # The MCP server's "find quotes by meaning" tool turns the visitor's text into an embedding, which
+    # costs money: at most this many a day across everyone, and this many a day from one address.
+    config.x.embedding_limit_per_day = ENV.fetch("MCP_EMBEDDINGS_PER_DAY", "1000").to_i
+    config.x.embedding_limit_per_ip = ENV.fetch("MCP_EMBEDDINGS_PER_IP", "50").to_i
+
+    # Where takedown notices and questions go (shown on the terms page). Set CONTACT_EMAIL.
+    config.x.contact_email = ENV["CONTACT_EMAIL"].presence
+
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
 
