@@ -6,7 +6,7 @@ class QuotesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "#quote", /Wisdom is rarely found/
     assert_select "title", /Wisdom is rarely/
-    assert_select ".tags a", 2
+    assert_select ".tags", 0, "no category pills on a permalink"
   end
 
   test "show displays the citation, linked, when a quote has one" do
@@ -101,7 +101,7 @@ class QuotesControllerTest < ActionDispatch::IntegrationTest
 
     quotes(:wisdom).update!(attribution_name: "Wikiquote: Some Author", attribution_url: "https://en.wikiquote.org/wiki/Some_Author")
     get quote_url(quotes(:wisdom))
-    assert_select ".featured .quote-text + .license-note", /\ACredit\s+Wikiquote: Some Author,\s+CC Attribution-ShareAlike 4\.0\s*\z/
+    assert_select ".featured .quote-card + .license-note", /\ACredit\s+Wikiquote: Some Author,\s+CC Attribution-ShareAlike 4\.0\s*\z/
     assert_select ".license-note a[href=?][rel=noopener]", "https://en.wikiquote.org/wiki/Some_Author", "Wikiquote: Some Author"
     assert_select ".license-note a[href=?]", "https://creativecommons.org/licenses/by-sa/4.0/", "CC Attribution-ShareAlike 4.0"
   end
@@ -111,6 +111,7 @@ class QuotesControllerTest < ActionDispatch::IntegrationTest
     get quote_url(first, tag: "fortune")
     assert_select "a.button", 0
     assert_select ".quote-actions", 0
+    assert_select ".featured .quote-card .action-bar", 1, "the action bar is inside the quote box"
     items = css_select(".action-bar li").map { |li| li.text.squish }
     assert_equal [ "\u2665 #{first.score}", "all fortune", "next fortune", "random" ], items
     assert_select ".action-bar form[action=?] button.heart-link", quote_hearts_path(first)
