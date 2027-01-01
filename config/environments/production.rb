@@ -26,7 +26,7 @@ Rails.application.configure do
   config.x.canonical_host = "iheartquotes.com"
 
   # A small in-process cache (one machine), for expensive but slow-changing queries.
-  config.cache_store = :memory_store, { size: 32.megabytes }
+  config.cache_store = :memory_store, { size: 32 * 1024 * 1024 }
 
   config.assume_ssl = true
 
