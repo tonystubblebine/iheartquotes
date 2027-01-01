@@ -159,8 +159,14 @@ pre code { background: none; padding: 0; }
 .license-note { margin: -1.15rem 0 1.5rem; text-align: right; font: 400 0.6875rem/1.4 var(--sans); color: var(--muted); }
 .license-note a { color: inherit; }
 
-.navigation_bar { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; }
-.navigation_bar a { color: var(--text); }
+/* The permalink's action bar: hearts | all <category> | next <category> | random */
+.action-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0; list-style: none; margin: 0 0 1.25rem; padding: 0; font-size: 0.9375rem; }
+.action-bar li { display: flex; align-items: center; }
+.action-bar li + li::before { content: "|"; color: var(--muted); opacity: 0.5; margin: 0 0.75rem; }
+.action-bar form { margin: 0; }
+.action-bar a { color: var(--text); }
+.heart-link { font: inherit; color: var(--text); background: none; border: 0; padding: 0; cursor: pointer; }
+.heart-link:hover { color: var(--heart); }
 
 /* will_paginate */
 .pagination { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1.5rem 0; }

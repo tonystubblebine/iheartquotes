@@ -11,13 +11,15 @@
     </p>
   <% end %>
 
-  <div class="quote-actions">
-    <%= link_to "Random quote", random_quote_path, class: "button" %>
-    <%= button_to "♥ #{quote.score}", quote_hearts_path(quote), class: "heart-button", title: "I heart this", form_class: "heart-form" %>
-    <% unless local_assigns[:permalink] == false %>
+  <% if local_assigns[:action_bar] %>
+    <%= render "quotes/action_bar", quote: quote, source: source %>
+  <% else %>
+    <div class="quote-actions">
+      <%= link_to "Random quote", random_quote_path, class: "button" %>
+      <%= button_to "\u2665 #{quote.score}", quote_hearts_path(quote), class: "heart-button", title: "I heart this", form_class: "heart-form" %>
       <%= link_to "Permalink", quote_path(quote), class: "permalink" %>
-    <% end %>
-  </div>
+    </div>
+  <% end %>
 
   <%= render "quotes/tags", quote: quote %>
 </article>

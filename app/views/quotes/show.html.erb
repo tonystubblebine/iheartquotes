@@ -5,8 +5,7 @@
   <%= json_ld breadcrumb_json_ld([ "Home", "#{canonical_base}/" ], [ category_label, "#{canonical_base}#{tag_path(@quote.source.to_s)}" ], [ "Quote", canonical_url ]) %>
 <% end %>
 <h1 class="sr-only"><%= @quote.author.present? ? "Quote by #{@quote.author}" : "Quote from #{category_label}" %></h1>
-<%= render "quotes/featured", quote: @quote, permalink: false %>
-<%= render "quotes/navigation", quote: @quote, source: @source %>
+<%= render "quotes/featured", quote: @quote, action_bar: true, source: @source %>
 
 
 <% if @similar.any? %>

@@ -56,7 +56,7 @@ class QuotesControllerTest < ActionDispatch::IntegrationTest
   test "show offers a next quote within the tag" do
     first, second = [ quotes(:wisdom), quotes(:long) ].sort_by(&:id)
     get quote_url(first, tag: "fortune")
-    assert_select ".navigation_bar a[href=?]", quote_path(second, tag: "fortune")
+    assert_select ".action-bar a[href=?]", quote_path(second, tag: "fortune")
   end
 
   test "show lists similar quotes once embeddings exist" do
@@ -104,5 +104,25 @@ class QuotesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".featured .quote-text + .license-note", /\ACredit\s+Wikiquote: Some Author,\s+CC Attribution-ShareAlike 4\.0\s*\z/
     assert_select ".license-note a[href=?][rel=noopener]", "https://en.wikiquote.org/wiki/Some_Author", "Wikiquote: Some Author"
     assert_select ".license-note a[href=?]", "https://creativecommons.org/licenses/by-sa/4.0/", "CC Attribution-ShareAlike 4.0"
+  end
+
+  test "the permalink's action bar is hearts, all, next and random, and has no Random quote button" do
+    first, second = [ quotes(:wisdom), quotes(:long) ].sort_by(&:id)
+    get quote_url(first, tag: "fortune")
+    assert_select "a.button", 0
+    assert_select ".quote-actions", 0
+    items = css_select(".action-bar li").map { |li| li.text.squish }
+    assert_equal [ "\u2665 #{first.score}", "all fortune", "next fortune", "random" ], items
+    assert_select ".action-bar form[action=?] button.heart-link", quote_hearts_path(first)
+    assert_select ".action-bar a[href=?]", tag_path("fortune"), "all fortune"
+    assert_select ".action-bar a[href=?]", random_quote_path(tag: "fortune"), "random"
+
+    get quote_url(second, tag: "fortune")
+    assert_equal [ "\u2665 #{second.score}", "all fortune", "random" ], css_select(".action-bar li").map { |li| li.text.squish }, "no next link at the end"
+  end
+
+  test "the home page keeps its Random quote button" do
+    get root_url
+    assert_select "a.button", "Random quote"
   end
 end

@@ -1,0 +1,14 @@
+<%# The permalink's action bar: hearts | all <category> | next <category> | random %>
+<% tag = Tag.find_by(name: source) || Tag.find_by(name: quote.source) %>
+<% label = tag&.display_name || source %>
+<% next_quote = quote.next_in(source) %>
+<ul class="action-bar">
+  <li><%= button_to "\u2665 #{quote.score}", quote_hearts_path(quote), class: "heart-link", title: "I heart this", form_class: "heart-form" %></li>
+  <% if tag %>
+    <li><%= link_to "all #{label}", tag_path(tag.name) %></li>
+  <% end %>
+  <% if next_quote %>
+    <li><%= link_to "next #{label}", quote_path(next_quote, tag: source) %></li>
+  <% end %>
+  <li><%= link_to "random", random_quote_path(tag: source) %></li>
+</ul>
