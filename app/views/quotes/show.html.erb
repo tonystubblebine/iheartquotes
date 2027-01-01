@@ -23,9 +23,3 @@
   </div>
 <% end %>
 
-<% if @more.any? %>
-  <h2 class="section-title">More from <%= link_to category_label, tag_path(@quote.source.to_s) %></h2>
-  <div class="list">
-    <%= render partial: "quotes/quote_in_list", collection: @more, as: :quote %>
-  </div>
-<% end %>

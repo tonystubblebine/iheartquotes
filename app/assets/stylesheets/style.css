@@ -10,6 +10,7 @@
   --pill: #f2f2f2;
   --pill-hover: #e6e6e6;
   --accent: #1a8917;
+  --heart: #e8253d;
   --button-bg: #242424;
   --button-text: #fff;
   --serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, "Iowan Old Style", Georgia, serif;
@@ -26,6 +27,7 @@
     --pill: #2a2a2a;
     --pill-hover: #383838;
     --accent: #3fb950;
+    --heart: #ff4d63;
     --button-bg: #e8e8e8;
     --button-text: #121212;
   }
@@ -91,17 +93,26 @@ pre code { background: none; padding: 0; }
 .quote-text { margin: 0; font-family: var(--serif); letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .quote-text p { margin: 0 0 0.75em; }
 .quote-text p:last-child { margin-bottom: 0; }
-.quote-text.lg { font-size: clamp(1.75rem, 4vw + 1rem, 2.75rem); line-height: 1.25; font-weight: 700; }
-.quote-text.md { font-size: clamp(1.375rem, 2.5vw + 1rem, 1.875rem); line-height: 1.35; font-weight: 600; }
+.quote-text.lg { font-size: clamp(1.5rem, 1.15rem + 1.2vw, 2rem); line-height: 1.4; font-weight: 500; }
+.quote-text.md { font-size: clamp(1.3rem, 1.05rem + 0.9vw, 1.65rem); line-height: 1.45; font-weight: 500; }
 .quote-text.sm { font-size: 1.125rem; line-height: 1.65; font-weight: 400; }
+.quote-text p { text-wrap: pretty; }
 
-.quote-text .attribution { font: 400 1rem/1.5 var(--sans); letter-spacing: 0; color: var(--muted); margin-top: 1rem; }
-.quote-text .citation { font: 400 0.9375rem/1.5 var(--sans); letter-spacing: 0; color: var(--muted); margin: 0.75rem 0 0; }
+.quote-text .attribution { font: 600 0.8125rem/1.4 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-top: 1.5rem; }
+.quote-text .citation { font: 400 0.875rem/1.5 var(--sans); letter-spacing: 0; color: var(--muted); margin: 0.5rem 0 0; }
 .quote-text .citation a { color: var(--text); }
-.quote-text.lg .attribution, .quote-text.md .attribution { font-size: 1.0625rem; }
 
 .featured { padding-block: 1rem 0.5rem; }
-.featured .quote-text { margin-bottom: 1.75rem; }
+/* The quote on its own page is the main event: a soft panel with an accent rule. */
+.featured .quote-text {
+  margin-bottom: 1.75rem; padding: 1.75rem 1.75rem 1.75rem 2rem;
+  background: var(--pill); border-left: 4px solid var(--heart); border-radius: 0 12px 12px 0;
+  text-wrap: balance;
+}
+.featured .quote-text.sm { font-size: 1.2rem; line-height: 1.6; text-wrap: pretty; }
+@media (max-width: 30rem) {
+  .featured .quote-text { padding: 1.25rem 1.25rem 1.25rem 1.25rem; }
+}
 .quote-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem; }
 .quote-actions form { margin: 0; }
 .permalink { color: var(--muted); font-size: 0.875rem; }

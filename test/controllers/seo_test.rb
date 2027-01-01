@@ -49,12 +49,6 @@ class SeoTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "</script><script>alert(1)"
   end
 
-  test "quote page links to more quotes from the same category" do
-    get quote_url(quotes(:wisdom))
-    assert_select "h2.section-title", /More from/
-    assert_select ".list .quote_box", 1
-  end
-
   test "category page: author heading, count in the title, and the thin-page rule" do
     Quote.where(source: "fortune").update_all(author: "Some Author")
     Rails.configuration.x.min_indexable_tag_quotes = 2

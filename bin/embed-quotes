@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Embeds every quote that doesn't have an embedding yet (Voyage AI; needs VOYAGE_API_KEY).
+# Safe to re-run: it picks up where it left off.
+#
+#   bin/embed-quotes                  # local database
+#   bin/embed-quotes --production     # on its own temporary Fly machine, in the background
+#   bin/embed-quotes --production --status
+#
+# The vector index makes every write slower, so for a big run drop it first
+# (bin/rails quotes:drop_embedding_index), and rebuild it afterwards (quotes:index_embeddings).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+production=false; status=false
+for arg in "$@"; do
+  case "$arg" in
+    --production) production=true ;;
+    --status) status=true ;;
+    -h|--help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "unknown option: $arg (see --help)" >&2; exit 1 ;;
+  esac
+done
+
+if $production; then
+  command -v fly >/dev/null || { echo "install flyctl first (https://fly.io/docs/flyctl/install/)" >&2; exit 1; }
+  if $status; then
+    fly machine list -a iheartquotes 2>&1 | grep -E "quote-embedding|NAME" || echo "(no embedding machine is running)"
+    fly logs -a iheartquotes --no-tail 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | grep -E "Embedding|/[0-9]+$|Done|rror" | tail -8
+    exit 0
+  fi
+  image=$(fly image show -a iheartquotes | awk -F '│' 'NR==3 { gsub(/ /, "", $2); gsub(/ /, "", $3); gsub(/ /, "", $4); print $2 "/" $3 ":" $4 }')
+  [ -n "$image" ] || { echo "could not find the app's image" >&2; exit 1; }
+  fly machine run "$image" ./bin/rails quotes:embed -a iheartquotes --name quote-embedding --region sjc \
+    --vm-size shared-cpu-2x --vm-memory 1024 --restart no --rm --detach
+  echo "Started. Follow it with: bin/embed-quotes --production --status"
+  exit 0
+fi
+
+$status && { echo "--status is for --production" >&2; exit 1; }
+exec bin/rails quotes:embed
