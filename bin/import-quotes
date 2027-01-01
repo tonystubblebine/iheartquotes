@@ -7,7 +7,7 @@
 #   bin/import-quotes --production                              # into production, on Fly
 #
 # Re-run it whenever the sheet changes: new quotes are added, citations of
-# existing ones are updated. Quotes get the source tag "medium" unless you pass
+# existing ones are updated. Quotes get the source tag "coachtony" unless you pass
 # --source NAME. The sheet's address is never stored in the repo. For production
 # set it once as a Fly secret:  fly secrets set QUOTES_SHEET=<url> -a iheartquotes
 set -euo pipefail
@@ -30,7 +30,7 @@ done
 if $production; then
   [ -z "$file" ] || { echo "--file only works locally" >&2; exit 1; }
   command -v fly >/dev/null || { echo "install flyctl first (https://fly.io/docs/flyctl/install/)" >&2; exit 1; }
-  exec fly ssh console -a iheartquotes -C "env SOURCE=${source_name:-medium} ./bin/rails quotes:import_sheet"
+  exec fly ssh console -a iheartquotes -C "env SOURCE=${source_name:-coachtony} ./bin/rails quotes:import_sheet"
 fi
 
 [ -n "$file" ] || [ -n "${QUOTES_SHEET:-}" ] || { echo "Set QUOTES_SHEET to the sheet's URL or id, or pass --file." >&2; exit 1; }

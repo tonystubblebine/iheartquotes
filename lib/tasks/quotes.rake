@@ -47,7 +47,7 @@ namespace :quotes do
 end
 
 namespace :quotes do
-  desc "Import quotes from a Google Sheet (QUOTES_SHEET=url-or-id) or a CSV file (FILE=path). Optional: SOURCE=name (default medium)"
+  desc "Import quotes from a Google Sheet (QUOTES_SHEET=url-or-id) or a CSV file (FILE=path). Optional: SOURCE=name (default coachtony)"
   task import_sheet: :environment do
     csv =
       if ENV["FILE"].present?
@@ -58,7 +58,7 @@ namespace :quotes do
         abort "Set QUOTES_SHEET to the sheet's URL or id (or FILE to a CSV path)."
       end
 
-    result = QuoteSheetImporter.new(csv, source: ENV.fetch("SOURCE", "medium")).import!
+    result = QuoteSheetImporter.new(csv, source: ENV.fetch("SOURCE", "coachtony")).import!
     puts "Added #{result.created}, updated #{result.updated}, unchanged #{result.unchanged}, skipped #{result.skipped}."
     result.problems.each { |problem| puts "  #{problem}" }
 

@@ -48,7 +48,7 @@ Quotes can carry a citation (`citation_title` and `citation_url`), shown on thei
     bin/import-quotes --production                        # runs the import on Fly
 
 It is safe to re-run as the sheet grows: new quotes are added, existing ones get their citation updated, and
-duplicates are skipped. New quotes are tagged `medium` (`--source NAME` to change that), and are embedded
+duplicates are skipped. New quotes are tagged `coachtony` (`--source NAME` to change that), and are embedded
 automatically when `VOYAGE_API_KEY` is set.
 
 ## URLs
