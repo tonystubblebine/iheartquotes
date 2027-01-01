@@ -10,7 +10,7 @@ class TagsControllerTest < ActionDispatch::IntegrationTest
   test "show lists the tag's quotes and related tags" do
     get tag_url("fortune")
     assert_response :success
-    assert_select "h1", "fortune quotes"
+    assert_select "h1", "Fortune quotes"
     assert_select ".quote_box", 2
     assert_select ".related a", "misc stuff"
   end

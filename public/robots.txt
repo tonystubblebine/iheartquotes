@@ -1,1 +1,8 @@
-# See https://www.robotstxt.org/robotstxt.html for documentation on how to use the robots.txt file
+# Crawlers: everything is open except endpoints that only redirect or return random content.
+User-agent: *
+Disallow: /quotes/random
+Disallow: /fortune/
+Disallow: /api/*/random
+Disallow: /*?tag=
+
+Sitemap: https://iheartquotes.com/sitemap.xml

@@ -10,6 +10,8 @@ class ApiController < ApplicationController
 
   def index
     @genres = Quote.genres
+    @page_title = "Random quote API"
+    @page_description = "A free API for random quotes as text, JSON, JavaScript or an embeddable widget, with filters by source and length."
   end
 
   def random

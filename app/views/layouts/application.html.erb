@@ -1,24 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <% if @quote %>
-    <% page_title = @quote.body.squish.truncate(64) %>
-    <% page_description = @quote.body.squish.truncate(155) %>
-    <% page_keywords = @quote.tags.map(&:display_name).join(", ") %>
-  <% elsif @tag %>
-    <% page_title = "#{@tag.display_name} quotes" %>
-    <% page_description = "#{@tag.display_name} quotes" %>
-  <% end %>
-  <title><%= page_title ? "#{page_title} · I ♥ Quotes" : "I ♥ Quotes" %></title>
+  <title><%= seo_title %></title>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="<%= page_description || "iheartquotes is a collection of quotes, fortunes, quips, anecdotes, stories and jokes mostly pulled from the Unix fortune program." %>">
-  <meta name="keywords" content="<%= page_keywords.presence || "quote, quotes, fortune, fortunes, anecdote, anecdotes, story, stories, joke, jokes, unix, api" %>">
-  <meta name="robots" content="index, follow">
+  <meta name="description" content="<%= seo_description %>">
+  <meta name="robots" content="<%= seo_robots %>">
   <meta property="og:site_name" content="I &hearts; Quotes">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="<%= page_title || "I \u2665 Quotes" %>">
-  <meta property="og:description" content="<%= page_description || "A collection of quotes, fortunes, anecdotes, and quips." %>">
+  <meta property="og:title" content="<%= seo_heading || BRAND %>">
+  <meta property="og:description" content="<%= seo_description %>">
   <% canonical = "#{canonical_base}#{request.path}#{"?page=#{params[:page].to_i}" if params[:page].to_i > 1}" %>
   <link rel="canonical" href="<%= canonical %>">
   <meta property="og:url" content="<%= canonical %>">
@@ -31,6 +22,7 @@
   <link rel="icon" href="/icon.png" type="image/png" sizes="512x512">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+  <%= yield :head %>
   <%= javascript_importmap_tags %>
   <% if Rails.env.production? %>
     <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KWTP2G5Q"></script>

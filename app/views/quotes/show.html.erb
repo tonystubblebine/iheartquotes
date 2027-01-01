@@ -1,3 +1,10 @@
+<% canonical_url = "#{canonical_base}#{quote_path(@quote)}" %>
+<% category_label = @quote.author.presence || Tag.new(name: @quote.source.to_s).display_name %>
+<% content_for :head do %>
+  <%= json_ld quote_json_ld(@quote, canonical_url) %>
+  <%= json_ld breadcrumb_json_ld([ "Home", "#{canonical_base}/" ], [ category_label, "#{canonical_base}#{tag_path(@quote.source.to_s)}" ], [ "Quote", canonical_url ]) %>
+<% end %>
+<h1 class="sr-only"><%= @quote.author.present? ? "Quote by #{@quote.author}" : "Quote from #{category_label}" %></h1>
 <%= render "quotes/featured", quote: @quote, permalink: false %>
 <%= render "quotes/navigation", quote: @quote, source: @source %>
 
@@ -13,5 +20,12 @@
   <h2 class="section-title">More like this</h2>
   <div class="list similar">
     <%= render partial: "quotes/quote_in_list", collection: @similar, as: :quote %>
+  </div>
+<% end %>
+
+<% if @more.any? %>
+  <h2 class="section-title">More from <%= link_to category_label, tag_path(@quote.source.to_s) %></h2>
+  <div class="list">
+    <%= render partial: "quotes/quote_in_list", collection: @more, as: :quote %>
   </div>
 <% end %>

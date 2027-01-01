@@ -2,6 +2,9 @@ class QuotesController < ApplicationController
   # Top quotes, by hearts.
   def index
     @quotes = Quote.top.paginate(page: params[:page])
+    @page_title = "Top quotes#{" (page #{@quotes.current_page})" if @quotes.current_page > 1}"
+    @page_description = "The most loved quotes on I \u2665 Quotes, ranked by hearts."
+    @noindex = @quotes.current_page > 1
   end
 
   def show
@@ -11,6 +14,8 @@ class QuotesController < ApplicationController
 
     @source = params[:tag].presence || @quote.source
     @similar = @quote.similar(5).to_a
+    @more = more_from_same_source
+    @noindex = !@quote.indexable?
   end
 
   def random
@@ -21,5 +26,16 @@ class QuotesController < ApplicationController
     else
       redirect_to root_path
     end
+  end
+
+  private
+
+  # A few more quotes from the same author or category (internal links for visitors and crawlers).
+  def more_from_same_source
+    scope = Quote.where(source: @quote.source).where.not(id: @quote.id)
+    after = scope.where("id > ?", @quote.id).order(:id).limit(3).to_a
+    return after if after.size == 3
+
+    after + scope.where.not(id: after.map(&:id)).order(:id).limit(3 - after.size).to_a
   end
 end

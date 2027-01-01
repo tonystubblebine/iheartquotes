@@ -3,6 +3,11 @@ Rails.application.routes.draw do
 
   get "up" => "rails/health#show", as: :rails_health_check
 
+  # Sitemaps (an index, and files of up to 45,000 URLs each)
+  get "sitemap", to: "sitemaps#index", defaults: { format: "xml" }, format: true, as: :sitemap
+  get "sitemaps/:kind/:page", to: "sitemaps#show", as: :sitemap_file, format: true, defaults: { format: "xml" },
+                              constraints: { kind: /pages|tags|quotes/, page: /\d+/ }
+
   # Quotes
   get "quotes/random(/:tag)", to: "quotes#random", as: :random_quote
   resources :quotes, only: [ :index, :show ], param: :slug do

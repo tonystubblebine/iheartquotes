@@ -37,12 +37,12 @@ if $production; then
     fly logs -a iheartquotes --no-tail 2>&1 | grep -E "Already|Pass|imported|Imported|Would import|Skipped|done|rror" | tail -15
     exit 0
   fi
-  # Runs on its own short-lived 1 GB machine (same image and secrets as the app), so the
+  # Runs on its own short-lived dedicated-CPU machine (a shared CPU is throttled to a crawl after a few minutes) (same image and secrets as the app), so the
   # website's machine is never at risk. The machine deletes itself when the import ends.
   image=$(fly image show -a iheartquotes | awk -F '│' 'NR==3 { gsub(/ /, "", $2); gsub(/ /, "", $3); gsub(/ /, "", $4); print $2 "/" $3 ":" $4 }')
   [ -n "$image" ] || { echo "could not find the app's image" >&2; exit 1; }
   fly machine run "$image" ./bin/rails wikiquote:import -a iheartquotes --name wikiquote-import --region sjc \
-    --vm-size shared-cpu-2x --vm-memory 1024 --restart no --rm --detach \
+    --vm-size performance-2x --restart no --rm --detach \
     -e "DRY_RUN=${dry:-0}" ${limit:+-e "LIMIT=$limit"}
   echo "Started. Follow it with: bin/import-wikiquote --production --status"
   exit 0

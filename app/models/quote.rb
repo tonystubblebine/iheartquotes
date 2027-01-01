@@ -19,6 +19,11 @@ class Quote < ApplicationRecord
   # pgvector's HNSW index returns at most hnsw.ef_search (40 by default) rows anyway.
   SIMILAR_CANDIDATES = 40
 
+  # Which quotes we ask search engines to index, and list in the sitemap. All of them: quote pages
+  # carry more than the quote itself (its author and category, a source citation, related quotes).
+  # Narrow this here if Search Console ever shows thin pages are a problem.
+  scope :indexable, -> { all }
+
   scope :embedded, -> { where.not(embedding: nil) }
   scope :unembedded, -> { where(embedding: nil) }
   scope :top, -> { order(score: :desc, id: :asc) }
@@ -161,6 +166,10 @@ class Quote < ApplicationRecord
     { quote: body.strip, source: source, tags: tag_names, link: permalink,
       citation_title: citation_title, citation_url: citation_url,
       attribution_name: attribution_name, attribution_url: attribution_url }
+  end
+
+  def indexable?
+    true
   end
 
   def attributed?
