@@ -8,7 +8,8 @@ class VoyageClient
 
   URL = URI("https://api.voyageai.com/v1/embeddings")
   MODEL = "voyage-4-lite"
-  DIMENSIONS = 512
+  # Matryoshka output size; must match the quotes.embedding column (halfvec).
+  DIMENSIONS = 256
   MAX_BATCH = 128
   MAX_ATTEMPTS = 6
 

@@ -20,6 +20,10 @@ Bundler.require(*Rails.groups)
 
 module Iheartquotes
   class Application < Rails::Application
+    # "More like this" on quote pages. Turn off (SIMILAR_QUOTES=off) while embeddings are
+    # being rebuilt and the vector index is missing, or the searches are very slow.
+    config.x.similar_quotes = ENV.fetch("SIMILAR_QUOTES", "on") != "off"
+
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
 

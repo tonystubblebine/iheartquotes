@@ -86,9 +86,7 @@ class Quote < ApplicationRecord
       unembedded.in_batches(of: batch_size) do |batch|
         quotes = batch.to_a
         vectors = client.embed(quotes.map(&:embedding_text), input_type: "document")
-        quotes.zip(vectors) do |quote, vector|
-          quote.update_columns(embedding: vector, embedding_model: client.model)
-        end
+        store_embeddings(quotes.map(&:id), vectors, client.model)
         done += quotes.size
         yield done if block_given?
       end
@@ -97,6 +95,16 @@ class Quote < ApplicationRecord
 
     # A URL name from the first line of the text: lowercase words joined by underscores,
     # cut at a word boundary to about 100 characters.
+    # One UPDATE for a whole batch (single-row updates are far too slow at this scale).
+    def store_embeddings(ids, vectors, model)
+      texts = vectors.map { |vector| "[#{vector.join(',')}]" }
+      connection.execute(sanitize_sql_array([
+        "UPDATE quotes SET embedding = v.e::halfvec(#{VoyageClient::DIMENSIONS}), embedding_model = ? " \
+        "FROM unnest(ARRAY[?]::bigint[], ARRAY[?]::text[]) AS v(id, e) WHERE quotes.id = v.id",
+        model, ids, texts
+      ]))
+    end
+
     def make_slug(text)
       slug = text.to_s[/\w.*$/m].to_s.lines.first.to_s
         .gsub(/\s+/, "_").gsub(/[^a-z0-9_]/i, "").gsub(/__+/, "_").delete_suffix("_").downcase
@@ -132,7 +140,7 @@ class Quote < ApplicationRecord
   # Quotes closest in meaning to this one: never a copy of this quote, and one
   # copy of each result (the best-loved, then oldest). Empty until embeddings exist.
   def similar(limit = 5)
-    return [] unless embedding
+    return [] unless embedding && Rails.configuration.x.similar_quotes
 
     candidates = nearest_neighbors(:embedding, distance: "cosine").limit(SIMILAR_CANDIDATES).to_a
     candidates.group_by(&:dedupe_key).except(dedupe_key).values

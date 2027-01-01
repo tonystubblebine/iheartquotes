@@ -23,18 +23,22 @@ default; set `PGHOST`, `PGUSER` and `PGPASSWORD` to point somewhere else. Then:
   `line_count`, `character_count`, and `score` (a cache of its hearts).
 - `tags` and `taggings`: quotes have many tags. Every quote is tagged with its source.
 - `hearts`: one per visitor per quote.
-- `quotes.embedding`: a 512-dimension pgvector column, queried through the `neighbor` gem (`quote.similar`).
+- `quotes.embedding`: a 256-dimension half-precision pgvector column, queried through the `neighbor` gem (`quote.similar`).
 
 ## Embeddings ("More like this")
 
-Each quote can have a [Voyage AI](https://www.voyageai.com) embedding (`voyage-4-lite`, 512 dimensions) stored in a
-pgvector column, with an HNSW cosine index. (Without it, searching took 4+ s on the small production database. The index makes bulk writes slow, so for big merges or updates, drop it first and re-create it after.) Quote pages show the five nearest quotes once embeddings exist.
+Each quote can have a [Voyage AI](https://www.voyageai.com) embedding (`voyage-4-lite`, 256 dimensions, stored at half
+precision as a pgvector `halfvec`: about 0.5 KB per quote). Quote pages show the five nearest quotes (copies of the same
+quote are collapsed) once embeddings exist.
 
     export VOYAGE_API_KEY=...
-    bin/rails quotes:embed      # embeds quotes that don't have one yet; safe to re-run
+    bin/rails quotes:embed                # embeds quotes that don't have one yet; safe to re-run
+    bin/rails quotes:index_embeddings     # builds the HNSW index, needed for fast searches on a big collection
 
-The task also needs running after importing new quotes. The embedding model is recorded per quote
-(`embedding_model`), so a different model means re-embedding everything.
+The vector index makes every write to a quote slower, so for a big embedding run: `quotes:drop_embedding_index`, then
+`quotes:embed`, then `quotes:index_embeddings`. Without the index, searches scan every vector, so set `SIMILAR_QUOTES=off`
+to hide "More like this" until it is rebuilt. `VoyageClient::DIMENSIONS` and the column size must match. Changing models or
+dimensions means re-embedding everything; the model is recorded per quote (`embedding_model`).
 
 ## Importing quotes from a Google Sheet
 

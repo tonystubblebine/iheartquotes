@@ -63,7 +63,7 @@ class QuotesControllerTest < ActionDispatch::IntegrationTest
     get quote_url(quotes(:wisdom))
     assert_select ".similar", 0
 
-    v = ->(tilt) { Array.new(512, 0.0).tap { |a| a[0] = 1.0; a[1] = tilt } }
+    v = ->(tilt) { Array.new(256, 0.0).tap { |a| a[0] = 1.0; a[1] = tilt } }
     quotes(:wisdom).update_columns(embedding: v.(0.0))
     quotes(:dune).update_columns(embedding: v.(0.1))
     get quote_url(quotes(:wisdom))

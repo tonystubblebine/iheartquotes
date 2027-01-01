@@ -33,7 +33,7 @@ namespace :quotes do
   desc "Compute Voyage embeddings for quotes that don't have one (needs VOYAGE_API_KEY). Safe to re-run."
   task embed: :environment do
     total = Quote.unembedded.count
-    puts "Embedding #{total} quotes with #{VoyageClient::MODEL} (#{VoyageClient::DIMENSIONS} dimensions)..."
+    puts "Embedding #{total} quotes with #{VoyageClient::MODEL} (#{VoyageClient::DIMENSIONS} dimensions, half precision)..."
     Quote.embed_missing! { |done| puts "  #{done}/#{total}" if (done % 1000).zero? || done == total }
     puts "Done."
   end
@@ -89,5 +89,23 @@ namespace :wikiquote do
     puts "Skipped: #{stats.already_here} already on the site, #{stats.duplicates} duplicates, #{stats.rejected} failed the quality filters " \
          "(of #{stats.candidates} candidates on #{stats.pages} pages)."
     puts "New quotes have no embeddings yet: run quotes:embed when ready." unless dry
+  end
+end
+
+namespace :quotes do
+  desc "Build the HNSW vector index for \"More like this\" (slow on a big collection; reads stay fast, writes wait)"
+  task index_embeddings: :environment do
+    puts "Building the vector index..."
+    started = Time.now
+    ActiveRecord::Base.connection.execute(
+      "CREATE INDEX IF NOT EXISTS index_quotes_on_embedding ON quotes USING hnsw (embedding halfvec_cosine_ops)"
+    )
+    puts "Done in #{(Time.now - started).round}s."
+  end
+
+  desc "Drop the HNSW vector index (do this before embedding many quotes: every write updates it)"
+  task drop_embedding_index: :environment do
+    ActiveRecord::Base.connection.execute("DROP INDEX IF EXISTS index_quotes_on_embedding")
+    puts "Dropped."
   end
 end

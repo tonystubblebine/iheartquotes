@@ -31,7 +31,7 @@ class VoyageClientTest < ActiveSupport::TestCase
     assert_equal %w[a b], payload[:input]
     assert_equal "query", payload[:input_type]
     assert_equal "voyage-4-lite", payload[:model]
-    assert_equal 512, payload[:output_dimension]
+    assert_equal 256, payload[:output_dimension]
   end
 
   test "splits large inputs into batches" do

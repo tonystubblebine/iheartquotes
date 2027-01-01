@@ -1,9 +1,9 @@
 require "test_helper"
 
 class QuoteEmbeddingTest < ActiveSupport::TestCase
-  # A 512-dimension vector pointing mostly along axis `axis`, nudged by `tilt` toward axis 0.
+  # A 256-dimension vector pointing mostly along axis `axis`, nudged by `tilt` toward axis 0.
   def vec(axis, tilt = 0.0)
-    Array.new(512, 0.0).tap { |v| v[axis] = 1.0; v[0] += tilt }
+    Array.new(256, 0.0).tap { |v| v[axis] = 1.0; v[0] += tilt }
   end
 
   class FakeClient
@@ -13,7 +13,7 @@ class QuoteEmbeddingTest < ActiveSupport::TestCase
 
     def embed(texts, input_type:)
       @calls << texts
-      texts.map { |t| Array.new(512, 0.0).tap { |v| v[t.length % 512] = 1.0 } }
+      texts.map { |t| Array.new(256, 0.0).tap { |v| v[t.length % 256] = 1.0 } }
     end
   end
 
@@ -25,7 +25,7 @@ class QuoteEmbeddingTest < ActiveSupport::TestCase
     assert_equal 2, client.calls.size, "batches of 2"
     assert_equal "old", quotes(:wisdom).reload.embedding_model, "existing embeddings are left alone"
     assert_equal "fake-model", quotes(:dune).reload.embedding_model
-    assert_equal 512, quotes(:dune).embedding.size
+    assert_equal 256, quotes(:dune).embedding.size
 
     assert_equal 0, Quote.embed_missing!(client: client)
   end
