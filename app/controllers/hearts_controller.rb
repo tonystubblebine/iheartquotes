@@ -8,6 +8,8 @@ class HeartsController < ApplicationController
       heart.ip_address = request.remote_ip
     end
 
-    redirect_to quote_path(@quote), notice: "Thanks for the love!", status: :see_other
+    # A heart given on the home page keeps you there, on the same quote.
+    destination = params[:from] == "home" ? root_path(quote: @quote.slug) : quote_path(@quote)
+    redirect_to destination, notice: "Thanks for the love!", status: :see_other
   end
 end

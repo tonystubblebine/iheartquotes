@@ -4,7 +4,8 @@
 <% label = tag&.display_name || source %>
 <% next_quote = quote.next_in(source) %>
 <ul class="action-bar">
-  <li><%= button_to "\u2665 #{quote.score}", quote_hearts_path(quote), class: "heart-link", title: "I heart this", form_class: "heart-form" %></li>
+  <li><%= button_to "\u2665 #{quote.score}", quote_hearts_path(quote), class: "heart-link", title: "I heart this", form_class: "heart-form",
+                params: (local_assigns[:home] ? { from: "home" } : {}) %></li>
   <% if tag %>
     <li><%= link_to "all #{label}", tag_path(tag.name) %></li>
   <% end %>
